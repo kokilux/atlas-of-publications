@@ -357,7 +357,7 @@ footer.site .fine{margin-top:26px; display:flex; justify-content:space-between; 
   color:var(--ink);opacity:.045;line-height:1}
 .banner .sig{position:absolute;right:22px;top:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--ink2);opacity:.8}
 .chanrow{display:grid;grid-template-columns:104px 1fr auto;gap:22px;align-items:start;padding:0 4px;margin-top:-40px;position:relative;z-index:2}
-.avatar{width:96px;height:96px;border-radius:50%;border:3px solid var(--bg);background:#061528 url("assets/profile/channel-avatar.png") center/cover no-repeat;
+.avatar{width:96px;height:96px;border-radius:50%;border:3px solid var(--bg);background:#061528 url("assets/profile/profile-photo.jpg") 38% 30%/330% no-repeat;
   display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:27px;letter-spacing:.02em;
   color:var(--ink2);box-shadow:0 0 0 1px var(--line2)}
 .chinfo h1{display:flex;align-items:center;gap:9px;font-size:27px;letter-spacing:-.01em}
@@ -538,6 +538,8 @@ body.playful-mode #playful-site{display:block}
 .simple-kicker{font:11px var(--mono);letter-spacing:.14em;color:#73837d;text-transform:uppercase;margin:0 0 20px}
 .simple-hero h1{font:500 clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-.065em;margin:0 0 24px;color:#14211e}
 .simple-lead{max-width:600px;font-size:18px;line-height:1.85;color:#50615b;margin:0}
+.simple-profile-aside{align-self:start}
+.simple-profile-photo{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;margin-bottom:26px;box-shadow:0 16px 38px rgba(28,41,38,.12)}
 .simple-profile-meta{align-self:stretch;margin:0;padding:4px 0;border-top:1px solid #cad5d0}
 .simple-profile-meta>div{display:grid;grid-template-columns:112px 1fr;gap:18px;padding:17px 0;border-bottom:1px solid #d7dfdb}
 .simple-profile-meta dt{font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#81918b}.simple-profile-meta dd{margin:0;color:#40514b;font-size:13px;line-height:1.65}
@@ -566,12 +568,15 @@ body.playful-mode #playful-site{display:block}
         <h1>太田 光紀</h1>
         <p class="simple-lead">計算社会科学の視点から、YouTube上の偽情報のネットワークやコミュニティ変化について研究しています。</p>
       </div>
-      <dl class="simple-profile-meta" id="simple-contact">
-        <div><dt>Affiliation</dt><dd>東京大学大学院 工学系研究科<br>鳥海研究室</dd></div>
-        <div><dt>Contact</dt><dd><a href="mailto:koki@torilab.net">koki@torilab.net</a></dd></div>
-        <div><dt>Location</dt><dd>〒113-8656<br>東京都文京区本郷7-3-1</dd></div>
-        <div><dt>Research keywords</dt><dd class="simple-keywords"><span>Computational Social Science</span><span>Online Misinformation</span><span>Conspiracy Theories</span><span>Social Media Analysis</span><span>Network Science</span><span>YouTube</span></dd></div>
-      </dl>
+      <div class="simple-profile-aside">
+        <img class="simple-profile-photo" src="assets/profile/profile-photo.jpg" alt="太田光紀のプロフィール写真">
+        <dl class="simple-profile-meta" id="simple-contact">
+          <div><dt>Affiliation</dt><dd>東京大学大学院 工学系研究科<br><a href="https://www.torilab.net/" target="_blank" rel="noreferrer">鳥海研究室</a></dd></div>
+          <div><dt>Contact</dt><dd><a href="mailto:koki@torilab.net">koki@torilab.net</a></dd></div>
+          <div><dt>Location</dt><dd>〒113-8656<br>東京都文京区本郷7-3-1</dd></div>
+          <div><dt>Research keywords</dt><dd class="simple-keywords"><span>Computational Social Science</span><span>Online Misinformation</span><span>Conspiracy Theories</span><span>Social Media Analysis</span><span>Network Science</span><span>YouTube</span></dd></div>
+        </dl>
+      </div>
     </section>
     <section class="simple-section" id="simple-research" aria-labelledby="simple-research-title">
       <div class="simple-section-head"><h2 id="simple-research-title">Selected research</h2><span class="simple-section-label">2024 — 2026</span></div>
@@ -622,7 +627,7 @@ body.playful-mode #playful-site{display:block}
         </button>
       </div>
       <div class="chanrow">
-        <div class="avatar" aria-hidden="true"></div>
+        <div class="avatar" role="img" aria-label="太田光紀のプロフィール写真"></div>
         <div class="chinfo">
           <h1>太田 光紀</h1>
           <div class="cstats" id="cstats" aria-label="チャンネル統計">
