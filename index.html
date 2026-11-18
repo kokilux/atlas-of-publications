@@ -532,28 +532,29 @@ body.playful-mode #simple-site{display:none}
 body.playful-mode #playful-site{display:block}
 .simple-shell{max-width:1120px;margin:0 auto;padding:0 32px}
 .simple-nav{display:flex;align-items:center;justify-content:flex-start;padding:28px 0;border-bottom:1px solid #dfe5e1}
-.simple-navlinks{display:flex;gap:26px;font:12px var(--mono);letter-spacing:.06em}
-.simple-navlinks a{color:#61706b;text-decoration:none}.simple-navlinks a:hover{color:#1c2926}
-.simple-hero{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(330px,.82fr);gap:72px;padding:96px 0 88px;border-bottom:1px solid #dfe5e1}
+.simple-navlinks{display:flex;gap:14px;font:12px var(--mono);letter-spacing:.06em}
+.simple-navlinks a{color:#61706b;text-decoration:none;padding:8px 6px;margin:-8px 0}.simple-navlinks a:hover{color:#1c2926}
+.simple-navlinks a:focus-visible,.simple-profile-meta a:focus-visible,.simple-paper a:focus-visible{outline:2px solid #527d70;outline-offset:4px;border-radius:2px}
+.simple-hero{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(330px,.82fr);gap:48px 72px;align-items:center;padding:72px 0 64px;border-bottom:1px solid #dfe5e1}
 .simple-kicker{font:11px var(--mono);letter-spacing:.14em;color:#73837d;text-transform:uppercase;margin:0 0 20px}
 .simple-hero h1{font:500 clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-.065em;margin:0 0 24px;color:#14211e}
 .simple-lead{max-width:600px;font-size:18px;line-height:1.85;color:#50615b;margin:0}
-.simple-profile-aside{align-self:start}
-.simple-profile-photo{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;margin-bottom:26px;box-shadow:0 16px 38px rgba(28,41,38,.12)}
-.simple-profile-meta{align-self:stretch;margin:0;padding:4px 0;border-top:1px solid #cad5d0}
-.simple-profile-meta>div{display:grid;grid-template-columns:112px 1fr;gap:18px;padding:17px 0;border-bottom:1px solid #d7dfdb}
+.simple-profile-photo{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;box-shadow:0 16px 38px rgba(28,41,38,.12)}
+.simple-profile-meta{grid-column:1/-1;display:grid;grid-template-columns:1.15fr .9fr 1fr 2fr;margin:0;border-block:1px solid #cad5d0}
+.simple-profile-meta>div{padding:16px 18px;border-right:1px solid #d7dfdb}
+.simple-profile-meta>div:first-child{padding-left:0}.simple-profile-meta>div:last-child{padding-right:0;border-right:0}
 .simple-profile-meta dt{font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#81918b}.simple-profile-meta dd{margin:0;color:#40514b;font-size:13px;line-height:1.65}
 .simple-profile-meta a{color:#244f42;text-decoration:underline;text-decoration-color:#a9beb6;text-underline-offset:3px}.simple-profile-meta a:hover{color:#0e382d;text-decoration-color:#0e382d}
 .simple-keywords{display:flex;flex-wrap:wrap;gap:6px}.simple-keywords span{padding:3px 8px;border:1px solid #ccd7d2;border-radius:999px;background:#eef2ef;color:#53655e;font-size:11px;line-height:1.5}
-.simple-section{padding:76px 0;border-bottom:1px solid #dfe5e1}
-.simple-section-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:30px}
+.simple-section{padding:64px 0;border-bottom:1px solid #dfe5e1}
+.simple-section-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:26px}
 .simple-section h2{font-size:24px;font-weight:500;letter-spacing:-.03em;margin:0;color:#1c2926}
 .simple-section-label{font:11px var(--mono);color:#82918b;letter-spacing:.12em;text-transform:uppercase}
 .simple-research{display:block}
-.simple-list-group+.simple-list-group{margin-top:30px}.simple-list-heading{font-size:16px;font-weight:500;margin:0 0 14px;color:#1c2926}.simple-publications{margin:0;padding-left:28px}.simple-paper{padding:0 0 14px 5px;color:#3f504a;font-size:14px;line-height:1.85}.simple-paper::marker{color:#7d8c86;font-family:var(--mono);font-size:12px}
+.simple-list-group{max-width:90ch}.simple-list-group+.simple-list-group{margin-top:30px}.simple-list-heading{font-size:16px;font-weight:500;margin:0 0 14px;color:#1c2926}.simple-publications{margin:0;padding-left:28px}.simple-paper{padding:0 0 14px 5px;color:#3f504a;font-size:14px;line-height:1.78}.simple-paper::marker{color:#7d8c86;font-family:var(--mono);font-size:12px}
 .simple-paper a{color:#244f42;text-decoration:underline;text-decoration-color:#a9beb6;text-underline-offset:3px}.simple-paper a:hover{color:#0e382d;text-decoration-color:#0e382d}.simple-coauthor{white-space:nowrap;color:#75857f;font-size:12px}
 .simple-footer{display:flex;justify-content:space-between;gap:24px;padding:28px 0 42px;color:#82918b;font:11px var(--mono)}
-@media(max-width:720px){.simple-shell{padding:0 20px}.simple-navlinks{gap:12px;font-size:10px}.simple-hero{grid-template-columns:1fr;gap:46px;padding:72px 0 64px}.simple-profile-meta>div{grid-template-columns:96px 1fr}.simple-section{padding:58px 0}.simple-footer{display:block}.simple-footer span{display:block;margin-top:8px}}
+@media(max-width:720px){.simple-shell{padding:0 20px}.simple-navlinks{gap:4px;font-size:10px}.simple-hero{grid-template-columns:1fr;gap:32px;padding:56px 0 48px}.simple-profile-meta{grid-column:auto;grid-template-columns:1fr}.simple-profile-meta>div{display:grid;grid-template-columns:96px 1fr;gap:18px;padding:15px 0;border-right:0;border-bottom:1px solid #d7dfdb}.simple-profile-meta>div:last-child{border-bottom:0}.simple-section{padding:52px 0}.simple-footer{display:block}.simple-footer span{display:block;margin-top:8px}}
 </style>
 </head>
 <body>
@@ -568,15 +569,13 @@ body.playful-mode #playful-site{display:block}
         <h1>太田 光紀</h1>
         <p class="simple-lead">計算社会科学の視点から、YouTube上の偽情報のネットワークやコミュニティ変化について研究しています。</p>
       </div>
-      <div class="simple-profile-aside">
-        <img class="simple-profile-photo" src="assets/profile/profile-photo.jpg" alt="太田光紀のプロフィール写真">
-        <dl class="simple-profile-meta" id="simple-contact">
-          <div><dt>Affiliation</dt><dd>東京大学大学院 工学系研究科<br><a href="https://www.torilab.net/" target="_blank" rel="noreferrer">鳥海研究室</a></dd></div>
-          <div><dt>Contact</dt><dd><a href="mailto:koki@torilab.net">koki@torilab.net</a></dd></div>
-          <div><dt>Location</dt><dd>〒113-8656<br>東京都文京区本郷7-3-1</dd></div>
-          <div><dt>Research keywords</dt><dd class="simple-keywords"><span>Computational Social Science</span><span>Online Misinformation</span><span>Conspiracy Theories</span><span>Social Media Analysis</span><span>Network Science</span><span>YouTube</span></dd></div>
-        </dl>
-      </div>
+      <img class="simple-profile-photo" src="assets/profile/profile-photo.jpg" alt="太田光紀のプロフィール写真">
+      <dl class="simple-profile-meta" id="simple-contact">
+        <div><dt>Affiliation</dt><dd>東京大学大学院 工学系研究科<br><a href="https://www.torilab.net/" target="_blank" rel="noreferrer">鳥海研究室</a></dd></div>
+        <div><dt>Contact</dt><dd><a href="mailto:koki@torilab.net">koki@torilab.net</a></dd></div>
+        <div><dt>Location</dt><dd>〒113-8656<br>東京都文京区本郷7-3-1</dd></div>
+        <div><dt>Research keywords</dt><dd class="simple-keywords"><span>Computational Social Science</span><span>Online Misinformation</span><span>Conspiracy Theories</span><span>Social Media Analysis</span><span>Network Science</span><span>YouTube</span></dd></div>
+      </dl>
     </section>
     <section class="simple-section" id="simple-research" aria-labelledby="simple-research-title">
       <div class="simple-section-head"><h2 id="simple-research-title">Selected research</h2><span class="simple-section-label">2024 — 2026</span></div>
