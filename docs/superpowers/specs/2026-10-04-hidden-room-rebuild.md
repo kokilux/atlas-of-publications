@@ -1,5 +1,7 @@
 # Hidden Room Rebuild Spec
 
+> **Status:** implemented. Regression coverage lives in `tests/run-all.js` (flows 9, 10, 13, 14).
+
 - Remove the legacy hidden-room experience: cat key, fragments, achievements, experiment logs, shelf, terminal, and old review-story references.
 - Place exactly three independently tappable hidden birds in the ATLAS experience: banner, map, and INDEX.
 - Each bird can be collected once. Collection state is stored under a new versioned LocalStorage key so legacy progress does not carry over.
