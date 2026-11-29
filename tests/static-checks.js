@@ -108,7 +108,8 @@ const badSentences = sentences.filter((s) => {
 check("game sentences round-trip through their keys", badSentences.length === 0, `${badSentences.length} broken`);
 
 /* 9. no external subresources */
-const external = [...html.matchAll(/<(?:script|img|link|iframe)[^>]+(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
+const htmlNoCanonical = html.replace(/<link[^>]+rel="canonical"[^>]*>/g, "");
+const external = [...htmlNoCanonical.matchAll(/<(?:script|img|link|iframe)[^>]+(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
 check("no external subresources in markup", external.length === 0, external.join(", "));
 
 /* 10. the `font` shorthand must include a family (missing family = dropped declaration) */

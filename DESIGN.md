@@ -65,7 +65,7 @@ const GAME_SENTENCES = [{ jp, en, key:[[token, weight], ...] }, ...];
 
 ## 6. パフォーマンス / アセット
 
-- 画像はすべて WebP。サムネイル 6 枚で約 280 KB（旧 PNG は 2.7 MB）、
+- 画像はすべて WebP（OG カードのみ互換性優先で JPEG）。サムネイル 6 枚で約 280 KB（旧 PNG は 2.7 MB）、
   バナー 124 KB（旧 1.6 MB）、プロフィール写真 26 KB（旧 181 KB）。
 - プロフィール写真は `width`/`height` 付き、`fetchpriority="high"`。
 - ATLAS は遅延初期化。サムネイルは `loading="lazy"`。
@@ -95,7 +95,6 @@ npm test        # static + Playwright（サーバ自動起動）
 
 ## 9. 既知の制約
 
-- `og:image` / `og:url` / `canonical` は未設定（公開ドメイン未確定のため）。
 - 公開論文リストは HTML と `PAPERS` の 2 か所。テストで同期を担保している。
 - ゲームの課題文と配分は作例。
 - 依存は Playwright のみ（実行時依存ゼロ）。

@@ -95,7 +95,7 @@ async function fillEven(page) {
       return new Set(ids).size === ids.length;
     }));
     check("1.12 no external subresources", await page.evaluate(() =>
-      [...document.querySelectorAll("link,script,img,iframe")].map((e) => e.src || e.href || "")
+      [...document.querySelectorAll("link:not([rel=canonical]),script,img,iframe")].map((e) => e.src || e.href || "")
         .filter((u) => u && !u.startsWith(location.origin) && !u.startsWith("data:")).length === 0));
     check("1.13 favicon is declared", await page.locator('link[rel="icon"]').count() === 1);
     await page.screenshot({ path: path.join(SHOTS, "01-profile.png"), fullPage: true });

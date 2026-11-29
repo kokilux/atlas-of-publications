@@ -56,10 +56,11 @@ npm test             # 上記 + Playwright chromium の E2E（サーバは自動
 
 ## 公開
 
-GitHub Pages を想定しています。`.github/workflows/deploy.yml` が `main` への push で公開します。
+GitHub Pages（`main` ブランチのルート）で公開しています。
 
-1. リポジトリの **Settings → Pages → Source** を **GitHub Actions** にする
-2. `main` に push（テストは `.github/workflows/ci.yml` が実行）
+- 公開 URL: <https://kokilux.github.io/atlas-of-publications/>
+- `main` に push すると Pages が自動でビルドします（テストは `.github/workflows/ci.yml`）。
+- ドメインを変える場合は `index.html` の `canonical` / `og:url` / `og:image` と JSON-LD の `url` / `image` を更新してください。
 
 ## 構成
 
@@ -75,7 +76,6 @@ DESIGN.md                  # 現在の実装の設計記録
 
 ## 既知の制約
 
-- **OG 画像 / canonical / og:url は未設定**。公開ドメインが決まったら `index.html` の `<head>` に追加してください。
 - 部屋のミニゲームの配分は**デモ用の作例**で、実測値ではありません（画面にもそう表示しています）。
 - 公開論文リストは上記のとおり 2 か所管理です（テストで同期を担保）。
 - スクリーンショットはリポジトリに含めず、`npm test` で再生成します。
