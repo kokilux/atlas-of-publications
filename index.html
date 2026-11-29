@@ -6,6 +6,23 @@
 <title>ATLAS OF RESEARCH OUTPUTS — Koki Ota</title>
 <meta name="description" content="Koki Ota の研究業績。YouTube上の偽情報・陰謀論・社会ネットワークを分析する研究を、公開情報にもとづく地図として整理。">
 <meta name="color-scheme" content="dark light">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f8f6">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Koki Ota — ATLAS OF RESEARCH OUTPUTS">
+<meta property="og:title" content="Koki Ota — Computational Social Science">
+<meta property="og:description" content="太田光紀（東京大学・鳥海研究室）。YouTube 上の偽情報・陰謀論・社会ネットワークを分析する研究業績。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://kokilux.github.io/atlas-of-publications/">
+<meta property="og:image" content="https://kokilux.github.io/atlas-of-publications/assets/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ATLAS OF RESEARCH OUTPUTS — Koki Ota">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kokilux.github.io/atlas-of-publications/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Koki Ota","alternateName":"太田 光紀","jobTitle":"Doctoral Student","email":"mailto:koki@torilab.net","affiliation":{"@type":"Organization","name":"The University of Tokyo","url":"https://www.torilab.net/"},"knowsAbout":["Computational Social Science","Online Misinformation","Conspiracy Theories","Social Media Analysis","Network Science","YouTube"],"sameAs":["https://www.torilab.net/"],"url":"https://kokilux.github.io/atlas-of-publications/","image":"https://kokilux.github.io/atlas-of-publications/assets/og-card.jpg"}
+</script>
 <style>
 /* ============================================================
    0. tokens
@@ -45,6 +62,29 @@ h1,h2,h3{font-weight:600; letter-spacing:.005em; margin:0}
 .skip{position:absolute;left:-9999px;top:0;background:var(--panel);padding:10px 16px;z-index:200}
 .skip:focus{left:12px;top:12px}
 
+/* toasts (visible feedback for every command) */
+#toasts{position:fixed;left:16px;bottom:16px;z-index:95;display:flex;flex-direction:column;gap:8px;
+  max-width:min(380px,calc(100vw - 32px));pointer-events:none}
+.toast{background:var(--panel);border:1px solid var(--line2);border-left:2px solid var(--accent);
+  border-radius:var(--r);padding:9px 13px;font-size:12.5px;line-height:1.6;color:var(--ink);
+  box-shadow:0 14px 34px rgba(0,0,0,.34);opacity:0;transform:translateY(6px);
+  transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:none}
+.toast b{display:block;font-weight:600}
+.toast span{display:block;color:var(--muted);font-family:var(--mono);font-size:10.5px;margin-top:2px}
+
+/* map stats / empty index */
+.mapstats{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px;min-height:1.6em}
+.mapstats b{color:var(--ink2);font-weight:500}
+.empty-papers{font-family:var(--mono);font-size:12px;color:var(--muted);padding:22px 0}
+
+/* drawer links */
+.drawer-links{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.drawer-links a{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line2);border-radius:999px;
+  padding:4px 11px;text-decoration:none}
+.drawer-links a:hover{border-color:var(--accent);color:var(--ink)}
+#palette .box:focus{outline:none}
+
 /* ============================================================
    1. header / colophon (name, state, press)
    ============================================================ */
@@ -74,7 +114,7 @@ section.atlas{padding:38px 0 8px}
 .chipboard{font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-left:auto; padding:3px 0}
 .mapmodes{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px}
 .mapmode{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:5px 11px;background:var(--panel2)}
-.mapmode[aria-selected="true"]{color:var(--ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.mapmode[aria-pressed="true"]{color:var(--ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .mapmode-note{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-left:4px}
 .legend-toggle{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink2);border:1px solid var(--line2);border-radius:999px;padding:5px 12px;background:var(--panel2);transition:border-color .18s,color .18s,background .18s}
 .legend-toggle:hover,.legend-toggle[aria-expanded="true"]{color:var(--ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
@@ -99,12 +139,8 @@ section.atlas{padding:38px 0 8px}
 #mapsvg .node:hover .disc{opacity:.82}
 #mapsvg .node:focus-visible{outline:none}
 #mapsvg .node:focus-visible .disc{stroke:var(--focus); stroke-width:2}
-#mapsvg .stub{font-family:var(--mono); font-size:10px; letter-spacing:.04em}
-#mapsvg .node text,#mapsvg .clab,#mapsvg .edgelab,#mapsvg .stub,#mapsvg .mylab,#mapsvg .bandlab{
+#mapsvg .node text,#mapsvg .clab,#mapsvg .edgelab,#mapsvg .mylab,#mapsvg .bandlab{
   paint-order:stroke; stroke:var(--mapbg); stroke-width:3.4px; stroke-linejoin:round}
-#mapsvg .stub .a{fill:var(--ink2)}
-#mapsvg .stub .b{fill:var(--muted); font-size:9.5px}
-#mapsvg .leader{stroke:var(--danger); stroke-width:1; stroke-dasharray:1 3; opacity:.75}
 #mapsvg .node.dim{opacity:.20}
 #mapsvg .ghost .disc{fill:none!important;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
 #mapsvg .ghost text{fill:var(--muted)}
@@ -140,8 +176,7 @@ section.atlas{padding:38px 0 8px}
 #maptip .cat{color:var(--accent2)}
 .mapfoot{display:flex; justify-content:space-between; gap:18px; align-items:baseline; margin-top:9px; flex-wrap:wrap}
 .legend{display:flex; gap:16px; flex-wrap:wrap; font-family:var(--mono); font-size:11px; color:var(--muted)}
-.mapfoot .legend,.mapfoot .note,#maphintcopy{display:none}
-body.map-info-open #maphintcopy{display:block}
+.mapfoot .legend,.mapfoot .note{display:none}
 body.map-info-open .mapfoot .legend{display:flex}
 body.map-info-open .mapfoot .note{display:block}
 .legend i{display:inline-block; vertical-align:middle; margin-right:6px}
@@ -189,13 +224,6 @@ section.index{padding:40px 0 10px}
 .drawer-facts{display:grid;grid-template-columns:90px 1fr;gap:9px 16px;font-size:13px;line-height:1.6}
 .drawer-facts dt{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .drawer-facts dd{color:var(--ink2)}
-.st{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px; letter-spacing:.04em}
-.st i{width:9px; height:9px; border-radius:50%; flex:none}
-.st.accepted i{background:var(--accent)}
-.st.oral i{background:var(--accent); box-shadow:0 0 0 2px var(--mapbg),0 0 0 3.5px var(--accent)}
-.st.pre i{background:var(--mapbg); border:1.5px solid var(--accent2)}
-.st.review i{background:var(--mapbg); border:1.5px dashed var(--danger)}
-.st.accepted{color:var(--ink2)} .st.pre{color:var(--accent2)} .st.review{color:var(--danger)}
 .cc{color:var(--muted); font-family:var(--mono); font-size:11.5px}
 .cc.dim{color:var(--line2)}
 
@@ -351,13 +379,13 @@ footer.site .fine{margin-top:26px; display:flex; justify-content:space-between; 
 
 /* チャンネルヘッダ（プロフィールだけ YouTube 風） */
 .chan{position:relative;padding-bottom:2px}
-.banner{height:124px;border:1px solid var(--line);border-radius:7px;overflow:hidden;position:relative;background:#071321 url("assets/profile/channel-banner.png") center 44%/cover no-repeat}
+.banner{height:124px;border:1px solid var(--line);border-radius:7px;overflow:hidden;position:relative;background:#071321 url("assets/profile/channel-banner.webp") center 44%/cover no-repeat}
 .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,8,14,.72),rgba(3,8,14,.2) 48%,rgba(3,8,14,.1));pointer-events:none}
 .banner .wm{position:absolute;right:26px;bottom:-30px;font-family:var(--mono);font-size:104px;letter-spacing:.04em;
   color:var(--ink);opacity:.045;line-height:1}
 .banner .sig{position:absolute;right:22px;top:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--ink2);opacity:.8}
 .chanrow{display:grid;grid-template-columns:104px 1fr auto;gap:22px;align-items:start;padding:0 4px;margin-top:-40px;position:relative;z-index:2}
-.avatar{width:96px;height:96px;border-radius:50%;border:3px solid var(--bg);background:#061528 url("assets/profile/profile-photo.jpg") 38% 30%/330% no-repeat;
+.avatar{width:96px;height:96px;border-radius:50%;border:3px solid var(--bg);background:#061528 url("assets/profile/profile-photo.webp") 38% 30%/330% no-repeat;
   display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:27px;letter-spacing:.02em;
   color:var(--ink2);box-shadow:0 0 0 1px var(--line2)}
 .chinfo h1{display:flex;align-items:center;gap:9px;font-size:27px;letter-spacing:-.01em}
@@ -445,16 +473,9 @@ body.tab-atlas main.wrap,body.tab-index main.wrap{min-height:60vh}
 #mapsvg .edge{stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:1;fill:none;opacity:.32}
 #mapsvg .edge.coauthor{stroke-linecap:round}
 #mapsvg .edge.cross{stroke-dasharray:3 6;opacity:.22}
-#mapsvg .earrow{fill:color-mix(in srgb,var(--ink) 34%,transparent)}
-#mapsvg .edge.back{stroke-dasharray:2 3}
-#mapsvg .edge.live{stroke:var(--yt);stroke-width:1.4;opacity:.85;stroke-dasharray:3 6;animation:flow 1.8s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-18}}
 #mapsvg .hull{fill:currentColor;opacity:.05}
 #mapsvg .node .disc{transition:opacity .18s ease}
 #mapsvg .node.glow .disc{filter:drop-shadow(0 0 8px currentColor)}
-#mapsvg .halo{fill:none;stroke:var(--yt);stroke-width:1.2;transform-box:fill-box;transform-origin:center;
-  animation:halo 2.8s ease-out infinite}
-@keyframes halo{0%{transform:scale(1);opacity:.55}70%{transform:scale(2.2);opacity:0}100%{transform:scale(2.2);opacity:0}}
 #mapsvg .node.pulse .disc{animation:nodetick 3.4s ease-in-out infinite}
 @keyframes nodetick{0%,100%{opacity:1}50%{opacity:.7}}
 
@@ -517,9 +538,8 @@ body.no-motion *{animation:none!important;transition:none!important}
     --accent:#000;--accent2:#444;--danger:#000;--mapbg:#fff;--grid:#ddd;--hatch:#888;
   }
   body{background:#fff;color:#000}
-  .filters,.asof,#mapcontrols,.hint,#maphint,footer.site .fine .k{display:none!important}
+  .filters,.asof,#mapcontrols,.hint,#maphint,#player,#toasts,footer.site .fine .k{display:none!important}
   .paper{break-inside:avoid}
-  .paper .aside .links a::after{content:" (" attr(href) ")"; font-size:10px}
   a{border:0}
 }
 
@@ -537,7 +557,7 @@ body.playful-mode #playful-site{display:block}
 .simple-navlinks a:focus-visible,.simple-profile-meta a:focus-visible,.simple-paper a:focus-visible{outline:2px solid #527d70;outline-offset:4px;border-radius:2px}
 .simple-hero{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(330px,.82fr);gap:48px 72px;align-items:center;padding:72px 0 64px;border-bottom:1px solid #dfe5e1}
 .simple-kicker{font:11px var(--mono);letter-spacing:.14em;color:#73837d;text-transform:uppercase;margin:0 0 20px}
-.simple-hero h1{font:500 clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-.065em;margin:0 0 24px;color:#14211e}
+.simple-hero h1{font-weight:500;font-size:clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-.065em;margin:0 0 24px;color:#14211e}
 .simple-lead{max-width:600px;font-size:18px;line-height:1.85;color:#50615b;margin:0}
 .simple-profile-photo{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;box-shadow:0 16px 38px rgba(28,41,38,.12)}
 .simple-profile-meta{grid-column:1/-1;display:grid;grid-template-columns:1.15fr .9fr 1fr 2fr;margin:0;border-block:1px solid #cad5d0}
@@ -569,7 +589,7 @@ body.playful-mode #playful-site{display:block}
         <h1>太田 光紀</h1>
         <p class="simple-lead">計算社会科学の視点から、YouTube上の偽情報のネットワークやコミュニティ変化について研究しています。</p>
       </div>
-      <img class="simple-profile-photo" src="assets/profile/profile-photo.jpg" alt="太田光紀のプロフィール写真">
+      <img class="simple-profile-photo" src="assets/profile/profile-photo.webp" alt="太田光紀のプロフィール写真" width="1200" height="800" fetchpriority="high">
       <dl class="simple-profile-meta" id="simple-contact">
         <div><dt>Affiliation</dt><dd>東京大学大学院 工学系研究科<br><a href="https://www.torilab.net/" target="_blank" rel="noreferrer">鳥海研究室</a></dd></div>
         <div><dt>Contact</dt><dd><a href="mailto:koki@torilab.net">koki@torilab.net</a></dd></div>
@@ -590,7 +610,7 @@ body.playful-mode #playful-site{display:block}
       <div class="simple-list-group">
         <h3 class="simple-list-heading">国際ワークショップ</h3>
         <ol class="simple-publications">
-          <li class="simple-paper">Koki Ota and Fujio Toriumi, “<a href="https://jglobal.jst.go.jp/en/public/202502256616940397" target="_blank" rel="noreferrer">Comparative Evaluation of Network-Based and NLP-Based Methods for Detecting Conspiracy Theory Communities on YouTube</a>,” <i>IEEE International Conference on Big Data</i>, pp. 3042–3050 (2024).</li>
+          <li class="simple-paper">Koki Ota and Fujio Toriumi, “<a href="https://ieeexplore.ieee.org/document/10825413/" target="_blank" rel="noreferrer">Comparative Evaluation of Network-Based and NLP-Based Methods for Detecting Conspiracy Theory Communities on YouTube</a>,” ABCSS2024 (9th International Workshop on Application of Big Data for Computational Social Science) @ IEEE BigData 2024, pp. 3042–3050 (2024).</li>
         </ol>
       </div>
       <div class="simple-list-group">
@@ -632,7 +652,7 @@ body.playful-mode #playful-site{display:block}
           <div class="cstats" id="cstats" aria-label="チャンネル統計">
             <span>@Kokiota</span><i>・</i>
             <span>業績 <b id="mPub">—</b> 件</span><i>・</i>
-            <span>査読中 <b id="mRev">—</b> 本</span>
+            <span>2024 — 2026</span>
           </div>
           <p class="def def-preview"><span>YouTube上の偽情報のネットワークやコミュニティ変化を研究…</span><button class="about-more" id="aboutMore" type="button">さらに表示</button></p>
         </div>
@@ -658,9 +678,11 @@ body.playful-mode #playful-site{display:block}
       <h2><span class="playmark"></span>ATLAS</h2>
     </div>
 
-    <div class="mapmodes" role="tablist" aria-label="地図の表示方法">
-      <button type="button" class="mapmode" data-mapmode="cluster" aria-selected="true">テーマ・クラスタ</button>
-      <button type="button" class="mapmode" data-mapmode="places" aria-selected="false">発表地・世界地図</button>
+    <div class="chipline" id="chips" role="group" aria-label="テーマで絞り込む"></div>
+
+    <div class="mapmodes" role="group" aria-label="地図の表示方法">
+      <button type="button" class="mapmode" data-mapmode="cluster" aria-pressed="true">テーマ・クラスタ</button>
+      <button type="button" class="mapmode" data-mapmode="places" aria-pressed="false">発表地・世界地図</button>
       <span class="mapmode-note">同じ業績データを別の視点で表示</span>
       <button type="button" class="legend-toggle" id="btnLegend" aria-expanded="false">凡例を表示</button>
     </div>
@@ -668,7 +690,7 @@ body.playful-mode #playful-site{display:block}
     <div class="mapscroll">
       <div id="mapwrap">
         <div id="mapinner">
-          <svg id="mapsvg" viewBox="0 0 1000 440" role="img" aria-label="2023年から2026年までの研究業績をテーマ別に配置した地図" tabindex="0"></svg>
+          <svg id="mapsvg" viewBox="0 0 1000 440" role="group" aria-label="2023年から2026年までの研究業績をテーマ別に配置した地図" tabindex="0"></svg>
         </div>
         <button class="secret-bird bird-map" type="button" data-bird="map" aria-label="地図に隠れている鳥">
           <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 19c5-1 7-5 9-10 2 4 5 6 10 6-2 2-3 4-3 7l5 3c-7 1-13 0-17-3l-4 1 2-3Z" fill="currentColor"/><circle cx="17.8" cy="12.5" r="1" fill="var(--bg)"/></svg>
@@ -680,6 +702,7 @@ body.playful-mode #playful-site{display:block}
     <div class="mapfoot" aria-live="polite">
       <div class="legend" id="legend" aria-label="地図の凡例"></div>
     </div>
+    <div class="mapstats" id="mapnote" aria-live="polite"></div>
 
     <div class="player" id="player" aria-label="月をたどるプレイヤー">
       <button class="cbtn playbtn" id="p-play" type="button" data-tip="PLAY — 2023.01 から月単位で再生">▶</button>
@@ -747,11 +770,7 @@ body.playful-mode #playful-site{display:block}
           </div>
           <div class="about-info-row">
             <span class="about-info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path class="fill" d="m10 9 5 3-5 3Z"/></svg></span>
-            <span class="about-info-copy">6 本の研究</span>
-          </div>
-          <div class="about-info-row">
-            <span class="about-info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 17 5.2-5.2 3.5 3.5 7.3-7.3"/><path d="M14.8 8h4.7v4.7"/></svg></span>
-            <span class="about-info-copy">0 回の引用</span>
+            <span class="about-info-copy"><b id="aboutCount">6</b> 本の研究</span>
           </div>
         </div>
       </section>
@@ -795,6 +814,8 @@ body.playful-mode #playful-site{display:block}
   <span class="sign">隠し部屋 — 入る</span>
 </div>
 
+<div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+
 </div>
 
 <script>
@@ -812,27 +833,27 @@ const PAPERS=[
  {id:"p1",year:2024,venue:"2024年度人工知能学会全国大会",short:"JSAI",kind:"国内学会（大会発表）",pubType:"domestic",state:"accepted",theme:"偽情報",oral:false,format:"presentation",cites:null,authors:"太田光紀・鳥海不二夫",citation:"太田光紀・鳥海不二夫「YouTubeでの偽情報を発信するユーザの特徴分析」2024年度人工知能学会全国大会, 2024。",authorKeys:["ota","toriumi"],place:{city:"浜松",country:"日本",x:844,y:137},
   title:"YouTubeでの偽情報を発信するユーザの特徴分析",
   note:"地震動画と人工地震動画を比較し、投稿者・視聴者の重なりと偽情報コミュニティの特徴を分析した。DOI: 10.11517/pjsai.JSAI2024.0_2I4OS1b01",
-  links:["J-STAGE","DOI"]},
- {id:"p2",year:2024,venue:"ABCSS2024 (co-located with IEEE Big Data 2024)",short:"ABCSS",kind:"International Workshop Presentation",pubType:"workshop",state:"accepted",theme:"ネットワーク分析",oral:false,format:"workshop",cites:null,authors:"Koki Ota and Fujio Toriumi",citation:"Koki Ota and Fujio Toriumi, “Comparative Evaluation of Network-Based and NLP-Based Methods for Detecting Conspiracy Theory Communities on YouTube,” ABCSS2024 (workshop co-located with IEEE Big Data 2024), 2024.",authorKeys:["ota","toriumi"],place:{city:"Washington, D.C.",country:"USA",x:308,y:130},
+  links:[{label:"DOI",url:"https://doi.org/10.11517/pjsai.JSAI2024.0_2I4OS1b01"}]},
+ {id:"p2",year:2024,venue:"ABCSS2024 @ IEEE BigData 2024",short:"ABCSS",kind:"International Workshop Presentation",pubType:"workshop",state:"accepted",theme:"ネットワーク分析",oral:false,format:"workshop",cites:null,authors:"Koki Ota and Fujio Toriumi",citation:"Koki Ota and Fujio Toriumi, “Comparative Evaluation of Network-Based and NLP-Based Methods for Detecting Conspiracy Theory Communities on YouTube,” ABCSS2024 (workshop at IEEE BigData 2024), pp. 3042–3050, 2024.",authorKeys:["ota","toriumi"],place:{city:"Washington, D.C.",country:"USA",x:308,y:130},
   title:"Comparative Evaluation of Network-Based and NLP-Based Methods for Detecting Conspiracy Theory Communities on YouTube",
-  note:"YouTube上の陰謀論コミュニティ検出について、ネットワークベース手法とNLPベース手法を比較評価した。pp. 3042–3050。",
-  links:["IEEE","DBLP"]},
+  note:"YouTube上の陰謀論コミュニティ検出について、ネットワークベース手法とNLPベース手法を比較評価した。IEEE BigData 2024 本編 proceedings, pp. 3042–3050。DOI: 10.1109/BigData62323.2024.10825413",
+  links:[{label:"IEEE Xplore",url:"https://ieeexplore.ieee.org/document/10825413/"},{label:"DOI",url:"https://doi.org/10.1109/BigData62323.2024.10825413"}]},
  {id:"p3",year:2025,venue:"第37回社会システム部会研究会",short:"SocSys",kind:"国内研究会（発表）",pubType:"domestic",state:"accepted",theme:"陰謀論",oral:false,format:"presentation",cites:null,authors:"太田光紀・中条雅貴・鳥海不二夫",citation:"太田光紀・中条雅貴・鳥海不二夫「陰謀論動画における受発信ユーザーの行動分析」第37回社会システム部会研究会, 2025。",authorKeys:["ota","chujyo","toriumi"],place:{city:"石垣島",country:"日本",x:811,y:157},
   title:"陰謀論動画における受発信ユーザーの行動分析",
   note:"陰謀論動画をめぐる発信者と受信者の行動を、ネットワークと動画・コメントの関係から分析した。",
-  links:["プログラム"]},
+  links:[{label:"鳥海研究室 — 論文",url:"https://www.torilab.net/people/tori/papers"}]},
  {id:"p4",year:2025,venue:"ICWSM 2025",short:"ICWSM",kind:"Peer-reviewed International Conference (Poster)",pubType:"international",state:"accepted",theme:"陰謀論",oral:false,format:"poster",cites:null,authors:"Koki Ota, Masaki Chujyo, and Fujio Toriumi",citation:"Koki Ota, Masaki Chujyo, and Fujio Toriumi, “Pathways to Conspiracy Theorizing on YouTube in Japan,” ICWSM 2025, Poster, 2025.",authorKeys:["ota","chujyo","toriumi"],place:{city:"Copenhagen",country:"Denmark",x:532,y:98},
   title:"Pathways to Conspiracy Theorizing on YouTube in Japan",
   note:"日本のYouTubeチャンネルを、思想的・金銭的動機とエンゲージメントで分類。収益化された陰謀論チャンネルが、視聴者をより極端な内容へ導く経路を分析した。pp. 2635–2641。",
-  links:["AAAI","PDF"]},
+  links:[{label:"DOI",url:"https://doi.org/10.1609/icwsm.v19i1.35965"}]},
  {id:"p5",year:2025,venue:"IC2S2 2025",short:"IC2S2",kind:"Peer-reviewed International Conference (Poster)",pubType:"international",state:"accepted",theme:"陰謀論",oral:false,format:"poster",cites:null,authors:"Koki Ota, Masaki Chujyo, and Fujio Toriumi",citation:"Koki Ota, Masaki Chujyo, and Fujio Toriumi, “Exploring the Trajectory to Conspiracy Theories on YouTube in Japan,” IC2S2 2025, Poster, 2025.",authorKeys:["ota","chujyo","toriumi"],place:{city:"Norrköping",country:"Sweden",x:541,y:93},
   title:"Exploring the Trajectory to Conspiracy Theories on YouTube in Japan",
   note:"Koki Ota, Masaki Chujyo, Fujio Toriumi。#207 / Poster ID: 25。2021年4月〜2024年9月のYouTube Data APIデータを用い、ワクチン関連チャンネルの分類と、投稿者・視聴者が陰謀論へ進む経路を分析した。",
-  links:["IC2S2","Poster #207"]},
+  links:[]},
  {id:"p6",year:2026,venue:"76th Annual International Communication Association Conference",short:"ICA",kind:"International Conference (Co-authored)",pubType:"international",state:"accepted",theme:"政治",oral:false,format:"presentation",coauthor:true,cites:null,authors:"Dongwoo Lim, Koki Ota, Masaki Chujyo, Mikihito Tanaka, Fujio Toriumi, Kisuk Park, Yu Ohki, and Maho Ishibashi",citation:"Dongwoo Lim, Koki Ota, Masaki Chujyo, Mikihito Tanaka, Fujio Toriumi, Kisuk Park, Yu Ohki, and Maho Ishibashi, “Circulating Legitimacy during the Constitutional Crisis: Hybrid-Media Dynamics of Right-Wing Discourse in South Korea’s ‘Enlightenment Order’,” 76th Annual International Communication Association Conference, Cape Town, 2026. [Co-authored work]",authorKeys:["lim","ota","chujyo","tanaka","toriumi","park","ohki","ishibashi"],place:{city:"Cape Town",country:"South Africa",x:546,y:264},
   title:"Circulating Legitimacy during the Constitutional Crisis: Hybrid-Media Dynamics of Right-Wing Discourse in South Korea’s ‘Enlightenment Order’",
   note:"韓国の憲政危機における右派言説のハイブリッド・メディア動態を扱う共同研究。",
-  links:["ICA 2026","Public record"]}
+  links:[{label:"公開記録",url:"https://w-rdb.waseda.jp/html/100000853_ja.html"}]}
 ];
 const PAPER_MONTH={p1:5,p2:12,p3:3,p4:6,p5:7,p6:6};
 PAPERS.forEach(p=>{p.month=PAPER_MONTH[p.id]||1;if(["p1","p2","p3"].includes(p.id))p.oral=true});
@@ -852,16 +873,31 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
   del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const ST={RENDER:"settle",theme:null,sub:LS.get(KEY.sub,false),asof:2026+11/12,t:0,now:new Date(),
   playing:false,playTimer:null,
-  inlineWrite:false,inkInit:false,game:{sent:0,scores:[],rows:[],draft:{},final:false},
+  inlineWrite:false,inkInit:false,game:{sent:0,scores:[],feedback:[],pred:[],scored:false,final:false},
   msText:"—",room:false,dev:false,metro:false,labels:false,mapMode:"cluster"};
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const E=id=>document.getElementById(id);
+const on=(id,ev,fn)=>{const el=E(id);if(el)el.addEventListener(ev,fn);return el};
+let lastFocus=null;
+function rememberFocus(){lastFocus=document.activeElement}
+function restoreFocus(){const el=lastFocus;lastFocus=null;if(el&&document.contains(el)&&el.focus)el.focus()}
+function focusables(root){
+  return Array.from(root.querySelectorAll("a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex='-1'])")).filter(el=>el.offsetParent!==null);
+}
+function trapTab(e,root){
+  const f=focusables(root);if(!f.length){e.preventDefault();return true}
+  const first=f[0],last=f[f.length-1],active=document.activeElement;
+  if(e.shiftKey&&(active===first||!root.contains(active))){e.preventDefault();last.focus();return true}
+  if(!e.shiftKey&&(active===last||!root.contains(active))){e.preventDefault();first.focus();return true}
+  return false;
+}
+let atlasBooted=false;
 let secretBuffer="";
 function toggleAtlasView(){
   const playful=document.body.classList.toggle("playful-mode");
   document.title=playful?"ATLAS OF RESEARCH OUTPUTS — Koki Ota":"Koki Ota — Researcher";
-  if(playful){window.scrollTo({top:0,behavior:"smooth"});toast("ATLAS view — hidden mode");}
-  else{window.scrollTo({top:0,behavior:"smooth"});toast("Profile view");}
+  if(playful){bootAtlas();window.scrollTo({top:0,behavior:"smooth"});toast("ATLAS view — hidden mode","左上の Contact / Research / Education か、この 5 文字で戻れます");}
+  else{stopPlay();window.scrollTo({top:0,behavior:"smooth"});toast("Profile view");}
 }
 document.addEventListener("keydown",e=>{
   const tag=(e.target.tagName||"").toLowerCase();
@@ -883,17 +919,26 @@ document.querySelectorAll("[data-secret-nav]").forEach(link=>{
     secretNavTimer=setTimeout(()=>{secretNavProgress=[]},5000);
   });
 });
-const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");
 const paper=id=>PAPERS.find(p=>p.id===id);
 const colorOf=t=>THEME_COLOR[t]||"#888";
 const START_YEAR=2023,END_TIME=2026+11/12;
 const paperTime=p=>p.year+(p.month-1)/12;
 const asofLabel=t=>{const y=Math.floor(t),m=Math.round((t-y)*12)+1;return y+"."+String(m).padStart(2,"0")};
 const REDUCED=()=>ST.motion==="off"||(ST.motion!=="on"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-const TOTAL_PUBLISHED=PAPERS.filter(p=>p.state!=="review").length;
-const TOTAL_CITES=PAPERS.reduce((a,p)=>a+(p.cites||0),0);
+const TOTAL_PUBLISHED=PAPERS.length;
 
-function toast(){}
+/* 見える feedback — すべての操作が何をしたかを言う */
+let toastSeq=0;
+function toast(title,note){
+  if(ST.quiet)return;
+  const box=E("toasts");if(!box)return;
+  const el=document.createElement("div");el.className="toast";el.dataset.seq=String(++toastSeq);
+  el.innerHTML="<b>"+esc(title||"")+"</b>"+(note?"<span>"+esc(note)+"</span>":"");
+  box.appendChild(el);
+  while(box.children.length>3)box.removeChild(box.firstChild);
+  requestAnimationFrame(()=>el.classList.add("on"));
+  setTimeout(()=>{el.classList.remove("on");setTimeout(()=>el.remove(),260)},3400);
+}
 
 /* ---------- 3. ATLAS ---------------------------------------------- */
 const W=1000,H=440,PADL=40,PADR=30,PADT=46,AXIS_Y=404,YEAR_Y=0;
@@ -1065,12 +1110,9 @@ function renderAtlas(seed){
       +((p.cites||0)>=50?" glow":"")+((p.year>=2024&&!ghost)?" pulse":"");
     const gn=g("g");gn.setAttribute("class",cls);gn.style.color=colorOf(p.theme);
     gn.setAttribute("tabindex","0");gn.setAttribute("role","button");
-    gn.setAttribute("aria-label",ghost?("その年の時点では未発表"):(p.title||"査読中 — 学会名も題名も出ていません"));
+    gn.setAttribute("aria-label",ghost?("その年の時点では未発表"):(p.title||"研究"));
     const r=nodeR(p.cites),c=colorOf(p.theme);
-    if(p.state==="review"){
-      const ttl=svgEl("title");ttl.textContent="査読中";gn.appendChild(ttl);
-      gn.appendChild(svgEl("polygon",{class:"disc",points:[n.x+","+(n.y-r),(n.x+r)+","+n.y,n.x+","+(n.y+r),(n.x-r)+","+n.y].join(" "),fill:"none",stroke:c,"stroke-width":1.5,"stroke-dasharray":"2 3"}));
-    }else if(p.coauthor){
+    if(p.coauthor){
       const pts=Array.from({length:6},(_,i)=>{const a=Math.PI/3*i-Math.PI/2;return(n.x+Math.cos(a)*r)+","+(n.y+Math.sin(a)*r)}).join(" ");
       gn.appendChild(svgEl("polygon",{class:"disc",points:pts,fill:c,"fill-opacity":".9",stroke:c,"stroke-width":1.2}));
     }else if(p.format==="poster"){
@@ -1078,22 +1120,13 @@ function renderAtlas(seed){
     }else{
       gn.appendChild(svgEl("circle",{class:"disc",cx:n.x,cy:n.y,r:r,fill:c,"fill-opacity":".9",stroke:c,"stroke-width":1.2}));
     }
-    if(p.state!=="review"&&!ghost){
+    if(!ghost){
       const right=n.x>W-170,lab=svgEl("text",{x:right?n.x-r-8:n.x+r+9,y:n.y+4+(n.labDy||0),"text-anchor":right?"end":"start"});
       lab.textContent=p.short+" ’"+String(p.year).slice(2);gn.appendChild(lab);
       const ix=svgEl("text",{class:"idx",x:right?n.x-r-8:n.x+r+9,y:n.y+16+(n.labDy||0),"text-anchor":right?"end":"start"});
       ix.textContent=p.id.toUpperCase();gn.appendChild(ix);
     }
     if(ghost){const t=svgEl("text",{x:n.x+13,y:n.y+4,class:"idx"});t.textContent=p.year;gn.appendChild(t)}
-    if(p.state==="review"&&!ghost){
-      gn.appendChild(svgEl("circle",{class:"halo",cx:n.x,cy:n.y,r:9}));
-      const left=n.x>W-300,ax=left?n.x-13:n.x+13;
-      gn.appendChild(svgEl("line",{class:"leader",x1:n.x+(left?-9:9),y1:n.y,x2:ax-(left?0:4),y2:n.y}));
-      const t1=svgEl("text",{class:"stub a",x:ax,y:n.y-1,"text-anchor":left?"end":"start"});
-      t1.textContent="P10 — 名前がない";gn.appendChild(t1);
-      const t2=svgEl("text",{class:"stub b",x:ax,y:n.y+12,"text-anchor":left?"end":"start"});
-      t2.textContent="題名も学会名も出していません";gn.appendChild(t2);
-    }
     const hit=svgEl("circle",{class:"hit",cx:n.x,cy:n.y,r:Math.max(r+10,16)});
     hit.setAttribute("data-id",p.id);hit.setAttribute("data-kind",ghost?"ghost":"node");
     gn.appendChild(hit);
@@ -1133,9 +1166,9 @@ function showTip(p,ev){
   if(p===null){tip.classList.remove("on");return}
   if(typeof p==="string"){tip.innerHTML='<div class="t">その年の時点では未発表</div><div class="m">'+p+' 年の地図には、まだ点がありません</div>';
     tip.classList.add("on");posTip(ev);return}
-  const st={accepted:"発表済み",pre:"予印",review:"査読中"}[p.state];
-  tip.innerHTML='<div class="t">'+p.venue+'</div><div class="m">'+st+' · '+p.kind+'</div>'+
-    (p.state!=="review"?('<div>'+p.title+'</div>'):'<div>学会名も題名も出ていません。</div>');
+  const st={accepted:"発表済み",pre:"予印"}[p.state]||"";
+  tip.innerHTML='<div class="t">'+esc(p.venue)+'</div><div class="m">'+st+' · '+esc(p.kind)+'</div>'+
+    '<div>'+esc(p.title)+'</div>';
   tip.classList.add("on");posTip(ev);
 }
 function posTip(ev){
@@ -1158,30 +1191,30 @@ function focusPaper(id,scroll){
   setTimeout(()=>el.style.background="",1600);
   if(scroll!==false)el.scrollIntoView({block:"center",behavior:REDUCED()?"auto":"smooth"});
 }
-E("mapsvg").addEventListener("pointerover",e=>{
+on("mapsvg","pointerover",e=>{
   const hit=e.target.closest(".hit");if(!hit)return;
   const id=hit.dataset.id,kind=hit.dataset.kind;
   if(kind==="ghost"){showTip(paper(id).year+"",e)}
   else showTip(paper(id),e);
 });
-E("mapsvg").addEventListener("pointerout",e=>{if(e.target.closest(".hit"))showTip(null)});
-E("mapsvg").addEventListener("pointermove",e=>{const hit=e.target.closest(".hit");
+on("mapsvg","pointerout",e=>{if(e.target.closest(".hit"))showTip(null)});
+on("mapsvg","pointermove",e=>{const hit=e.target.closest(".hit");
   if(hit){E("mapwrap").classList.add("mappointer")}else{E("mapwrap").classList.remove("mappointer")}});
-E("mapsvg").addEventListener("click",e=>{
+on("mapsvg","click",e=>{
   const hit=e.target.closest(".hit");if(!hit)return;
   const id=hit.dataset.id,kind=hit.dataset.kind;
-  if(kind==="ghost"){readFrag("b");
-    toast("その年の時点では、この 1 本は査読者を 1 人も選んでいません","");
+  if(kind==="ghost"){
+    toast("その年の時点では未発表です","スライダーを戻すと、この 1 本は地図に出てきます");
     return}
   openDrawer("paper",id);
 });
-E("mapsvg").addEventListener("keydown",e=>{
+on("mapsvg","keydown",e=>{
   const hit=e.target.closest(".node,.place-pin");if(!hit)return;
   if(e.key==="Enter"||e.key===" "){e.preventDefault();const h=hit.querySelector(".hit");h.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
 });
 $$('.mapmode').forEach(btn=>btn.addEventListener('click',()=>{
   ST.mapMode=btn.dataset.mapmode;
-  $$('.mapmode').forEach(b=>b.setAttribute('aria-selected',b===btn?'true':'false'));
+  $$('.mapmode').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
   renderAtlas();
   toast(ST.mapMode==='places'?"発表地 — 世界地図に切り替えました":"テーマ — クラスタ表示に戻しました","");
 }));
@@ -1203,7 +1236,8 @@ function updateChips(){
 const FILTERS=[["all","All"],["international","International Conference"],["workshop","International Workshop"],["domestic","Domestic Conference / Meeting"],["journal","Journal"]];
 let curFilter="all";
 function renderFilters(){
-  const f=E("filters");f.innerHTML="";
+  const f=E("filters");if(!f)return;
+  f.innerHTML="";
   FILTERS.forEach(([k,l])=>{const c=document.createElement("button");c.className="chip";c.type="button";
     c.setAttribute("aria-pressed",curFilter===k?"true":"false");
     const count=k==="all"?PAPERS.length:PAPERS.filter(p=>p.pubType===k).length;
@@ -1212,61 +1246,44 @@ function renderFilters(){
     f.appendChild(c)});
 }
 function linkCount(id){return LINEAGE.filter(([a,b])=>a===id||b===id).length}
-function relativeAge(p){
-  const published=new Date(p.year,(p.month||1)-1,1),days=Math.max(0,Math.floor((Date.now()-published.getTime())/86400000));
-  if(days===0)return "今日";
-  if(days<30)return days+"日前";
-  if(days<365)return Math.floor(days/30)+"か月前";
-  return Math.floor(days/365)+"年前";
-}
+function paperDate(p){return p.year+"."+String(p.month||1).padStart(2,"0")}
 function renderPapers(){
-  const box=E("papers");box.innerHTML="";
+  const box=E("papers");if(!box)return;
+  box.innerHTML="";
   const list=PAPERS.filter(p=>(curFilter==="all"||p.pubType===curFilter)&&(!ST.theme||p.theme===ST.theme)&&!(ST.asof<paperTime(p)));
   const sorted=list.slice().sort((a,b)=>b.year-a.year||a.id.localeCompare(b.id));
-  const totalCites=list.reduce((a,p)=>a+(p.cites||0),0);
-  E("filterstate").textContent=list.length+" 本の研究"+(ST.theme?" · "+ST.theme:"");
+  const fs=E("filterstate");if(fs)fs.textContent=list.length+" 本の研究"+(ST.theme?" · "+ST.theme:"");
   sorted.forEach(p=>{
     const el=document.createElement("article");el.className="paper";el.id="p-"+p.id;
     el.tabIndex=0;el.setAttribute("role","button");el.dataset.openpaper=p.id;
-    el.setAttribute("aria-label",(p.title||"査読中の研究")+"の詳細を表示");
+    el.setAttribute("aria-label",(p.title||"研究")+"の詳細を表示");
     el.dataset.state=p.state;el.dataset.theme=p.theme;if(p.oral)el.dataset.oral="1";
     el.innerHTML=
-     '<div class="paper-thumb" style="--thumb:'+colorOf(p.theme)+'"><img src="assets/thumbnails/'+p.short.toLowerCase()+'.png" alt="" loading="lazy"><b>'+String(p.year)+'</b><small>'+p.short+'</small></div>'+
-     '<h3>'+(p.title||"査読中の研究")+'</h3>'+
-     '<div class="paper-meta"><span class="venue">'+p.venue+'</span><span class="dot">·</span><time datetime="'+p.year+'-'+String(p.month).padStart(2,"0")+'">'+relativeAge(p)+"</time></div>";
+     '<div class="paper-thumb" style="--thumb:'+colorOf(p.theme)+'"><img src="assets/thumbnails/'+p.short.toLowerCase()+'.webp" alt="" loading="lazy" width="682" height="384"><b>'+String(p.year)+'</b><small>'+esc(p.short)+'</small></div>'+
+     '<h3>'+esc(p.title||"")+'</h3>'+
+     '<div class="paper-meta"><span class="venue">'+esc(p.venue)+'</span><span class="dot">·</span><time datetime="'+p.year+'-'+String(p.month).padStart(2,"0")+'">'+paperDate(p)+"</time></div>";
     box.appendChild(el);
   });
+  if(!list.length){const empty=document.createElement("p");empty.className="empty-papers";empty.textContent="該当する業績がありません。条件を変えてください。";box.appendChild(empty)}
   renderFilters();
   document.body.dataset.count=list.length;
   document.body.classList.toggle("only",list.length===0);
 }
-E("papers").addEventListener("click",e=>{
+on("papers","click",e=>{
   const card=e.target.closest(".paper[data-openpaper]");if(card)openDrawer("paper",card.dataset.openpaper);
 });
-E("papers").addEventListener("keydown",e=>{
+on("papers","keydown",e=>{
   const card=e.target.closest(".paper[data-openpaper]");if(!card)return;
   if(e.key==="Enter"||e.key===" "){e.preventDefault();openDrawer("paper",card.dataset.openpaper)}
 });
-function stateBadge(p){
-  if(p.state==="accepted"){
-    const label=p.coauthor?"Co-authored work":p.format==="poster"?"Poster presentation":p.oral?"Oral presentation":"Oral presentation";
-    const cls=p.format==="poster"||p.oral?"oral":p.format==="paper"?"accepted":"accepted";
-    return '<span class="st '+cls+'"><i></i>'+label+"</span>";
-  }
-  if(p.state==="pre")return '<span class="st pre"><i></i>予印</span>';
-  return '<span class="st review"><i></i>査読中</span>';
-}
 function renderMeta(){
-  E("mPub").textContent=TOTAL_PUBLISHED;
-  const cite=E("mCites");if(cite)cite.textContent=TOTAL_CITES?fmt(TOTAL_CITES):"—";
-  E("mRev").textContent=PAPERS.filter(p=>p.state==="review").length;
-  const foot=E("footstate");if(foot)foot.textContent=TOTAL_PUBLISHED+" 本 · 4 年 · 実データ更新 2026-10-03";
+  const pub=E("mPub");if(pub)pub.textContent=TOTAL_PUBLISHED;
+  const ac=E("aboutCount");if(ac)ac.textContent=TOTAL_PUBLISHED;
   const lg=E("legend");if(!lg)return;
   lg.innerHTML=
    '<span><i style="width:10px;height:10px;border-radius:50%;background:var(--ink2)"></i>口頭発表</span>'+
    '<span><i style="width:10px;height:10px;border-radius:1px;background:var(--ink2)"></i>ポスター発表</span>'+
    '<span><i style="width:12px;height:12px;background:var(--ink2);clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)"></i>共同研究</span>'+
-   '<span><i style="width:10px;height:10px;transform:rotate(45deg);border:1.5px dashed var(--ink2)"></i>査読中</span>'+
    BANDS.map(b=>'<span><i style="width:9px;height:9px;border-radius:50%;background:'+colorOf(b)+'"></i>'+b+"</span>").join("");
 }
 /* ---------- channel header: 登録ボタンとタブ ---------- */
@@ -1275,7 +1292,7 @@ function renderSub(){
   if(!b)return;
   b.classList.toggle("on",on);
   b.setAttribute("aria-pressed",on?"true":"false");
-  E("subtxt").textContent=on?"登録済み":"更新を受け取る";
+  const st=E("subtxt");if(st)st.textContent=on?"登録済み":"更新を受け取る";
 }
 if(E("subbtn"))E("subbtn").addEventListener("click",()=>{
   ST.sub=!ST.sub;LS.set(KEY.sub,ST.sub);renderSub();
@@ -1295,67 +1312,92 @@ $$("#ctabs button").forEach(b=>b.addEventListener("click",()=>{
 }));
 const aboutModal=E("aboutModal"),aboutMore=E("aboutMore"),aboutClose=E("aboutClose");
 function openAbout(){
+  if(!aboutModal)return;
   aboutModal.hidden=false;document.body.classList.add("about-open");
-  requestAnimationFrame(()=>aboutClose.focus());
+  requestAnimationFrame(()=>{if(aboutClose)aboutClose.focus()});
 }
 function closeAbout(returnFocus=true){
+  if(!aboutModal)return;
   aboutModal.hidden=true;document.body.classList.remove("about-open");
-  if(returnFocus)aboutMore.focus();
+  if(returnFocus&&aboutMore)aboutMore.focus();
 }
-aboutMore.addEventListener("click",openAbout);
-aboutClose.addEventListener("click",()=>closeAbout());
-aboutModal.addEventListener("click",e=>{if(e.target===aboutModal)closeAbout()});
+if(aboutMore)aboutMore.addEventListener("click",openAbout);
+if(aboutClose)aboutClose.addEventListener("click",()=>closeAbout());
+if(aboutModal)aboutModal.addEventListener("click",e=>{if(e.target===aboutModal)closeAbout()});
 if(E("btnLegend"))E("btnLegend").addEventListener("click",()=>{
   const open=document.body.classList.toggle("map-info-open");
   E("btnLegend").setAttribute("aria-expanded",open?"true":"false");
   E("btnLegend").textContent=open?"凡例を閉じる":"凡例を表示";
 });
 
-/* AS OF */
-E("asof").addEventListener("input",e=>{
-  const idx=parseInt(e.target.value,10);ST.asof=START_YEAR+idx/12;LS.set(KEY.asof,ST.asof);
-  const n=PAPERS.filter(p=>paperTime(p)<=ST.asof).length;
-  E("asofval").textContent=asofLabel(ST.asof)+" — "+(idx===47?"全 6 本":n+" 本");
-  renderNote();
-  renderAtlas();renderPapers();
+/* AS OF — the slider is a month index (0–47); persist that index, not a year-time */
+function asofText(idx){
+  const t=START_YEAR+idx/12,n=PAPERS.filter(p=>paperTime(p)<=t).length;
+  return asofLabel(t)+" — "+(idx>=47?"全 "+PAPERS.length+" 本":n+" 本");
+}
+function setAsof(idx,render){
+  idx=Math.max(0,Math.min(47,Math.round(Number(idx)||0)));
+  ST.asof=START_YEAR+idx/12;
+  const el=E("asof");if(el)el.value=idx;
+  const av=E("asofval");if(av)av.textContent=asofText(idx);
+  if(render&&atlasBooted){renderAtlas();renderPapers()}
+}
+on("asof","input",e=>{
+  const idx=parseInt(e.target.value,10)||0;
+  LS.set(KEY.asof,idx);
+  setAsof(idx,true);
 });
-E("asofreset").onclick=()=>{E("asof").value=47;E("asof").dispatchEvent(new Event("input"))};
-if(E("btnRelayout"))E("btnRelayout").onclick=()=>relayout();
+const asofReset=E("asofreset");if(asofReset)asofReset.onclick=()=>{LS.set(KEY.asof,47);setAsof(47,true)};
 function relayout(){ST.seed=(ST.seed||20260601)+977;renderAtlas(ST.seed);toast("配置を作り直しました","seed "+ST.seed)}
 
 /* ---------- 5. DRAWER --------------------------------------------- */
 const D={open:false};
 function openDrawer(kind,arg){
   D.kind=kind;D.arg=arg;const b=E("dbody"),t=E("dtitle"),k=E("dkind");
+  if(!b||!E("drawer"))return;
+  rememberFocus();
   E("drawer").classList.add("on");b.scrollTop=0;
   if(kind==="paper"){
-    const p=paper(arg),status=p.state==="review"?"査読中":p.coauthor?"共同研究":p.format==="poster"?"ポスター発表":"口頭発表";
+    const p=paper(arg),status=p.coauthor?"共同研究":p.format==="poster"?"ポスター発表":"口頭発表";
+    const links=(p.links||[]).filter(l=>l&&l.url);
     t.textContent=p.short+" · "+p.year;k.textContent=status;
     b.innerHTML=
-      '<div class="drawer-hero"><img src="assets/thumbnails/'+p.short.toLowerCase()+'.png" alt=""></div>'+
-      '<h3 class="drawer-title">'+p.title+'</h3>'+
-      '<div class="drawer-meta"><span>'+status+'</span><span>'+p.theme+'</span><span>'+p.venue+'</span><span>'+relativeAge(p)+'</span></div>'+
-      '<h4>内容の要約</h4><p class="drawer-summary">'+p.note+'</p>'+
-      '<h4>引用</h4><pre class="drawer-citation">'+p.citation+'</pre>'+
+      '<div class="drawer-hero"><img src="assets/thumbnails/'+p.short.toLowerCase()+'.webp" alt="" width="682" height="384"></div>'+
+      '<h3 class="drawer-title">'+esc(p.title)+'</h3>'+
+      '<div class="drawer-meta"><span>'+status+'</span><span>'+esc(p.theme)+'</span><span>'+esc(p.venue)+'</span><span>'+paperDate(p)+'</span></div>'+
+      '<h4>内容の要約</h4><p class="drawer-summary">'+esc(p.note)+'</p>'+
+      '<h4>引用</h4><pre class="drawer-citation">'+esc(p.citation)+'</pre>'+
       '<button class="btn drawer-copy" type="button" data-copycitation>引用をコピー</button>'+
+      (links.length?'<div class="drawer-links">'+links.map(l=>'<a href="'+esc(l.url)+'" target="_blank" rel="noreferrer">'+esc(l.label)+'</a>').join("")+'</div>':'')+
       '<h4>研究情報</h4><dl class="drawer-facts">'+
-        '<dt>Authors</dt><dd>'+p.authors+'</dd>'+
-        '<dt>Venue</dt><dd>'+p.venue+'</dd>'+
-        '<dt>Type</dt><dd>'+p.kind+'</dd>'+
-        '<dt>Place</dt><dd>'+(p.place?p.place.city+' · '+p.place.country:'—')+'</dd>'+
-        '<dt>Theme</dt><dd>'+p.theme+'</dd>'+
+        '<dt>Authors</dt><dd>'+esc(p.authors)+'</dd>'+
+        '<dt>Venue</dt><dd>'+esc(p.venue)+'</dd>'+
+        '<dt>Type</dt><dd>'+esc(p.kind)+'</dd>'+
+        '<dt>Place</dt><dd>'+(p.place?esc(p.place.city)+' · '+esc(p.place.country):'—')+'</dd>'+
+        '<dt>Theme</dt><dd>'+esc(p.theme)+'</dd>'+
       '</dl>';
   }
   else if(kind==="text"){t.textContent=arg.title;k.textContent=arg.kind||"";b.innerHTML=arg.html}
+  requestAnimationFrame(()=>{const c=E("dclose");if(c)c.focus()});
 }
-function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-E("dclose").onclick=()=>closeDrawer();
-function closeDrawer(){E("drawer").classList.remove("on");D.open=false}
-E("drawer").addEventListener("click",e=>{if(e.target===E("drawer"))closeDrawer();
-  const cc=e.target.closest("[data-copycitation]");if(cc){const pre=cc.parentElement.querySelector(".drawer-citation");
-    navigator.clipboard&&navigator.clipboard.writeText(pre.textContent);cc.textContent="コピーしました"}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+const dcloseEl=E("dclose");if(dcloseEl)dcloseEl.onclick=()=>closeDrawer();
+function closeDrawer(){const d=E("drawer");if(d)d.classList.remove("on");D.open=false;restoreFocus()}
+on("drawer","click",e=>{
+  if(e.target===E("drawer")){closeDrawer();return}
+  const cc=e.target.closest("[data-copycitation]");
+  if(cc){const pre=cc.parentElement.querySelector(".drawer-citation");copyText(pre.textContent).then(ok=>{cc.textContent=ok?"コピーしました":"コピーできません"})}
   const gt=e.target.closest("[data-goto]");if(gt){closeDrawer();focusPaper(gt.dataset.goto);return}
 });
+async function copyText(text){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return true}
+  }catch(e){}
+  try{
+    const ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok;
+  }catch(e){return false}
+}
 
 /* ---------- 6. PALETTE -------------------------------------------- */
 const CMDS=[
@@ -1368,8 +1410,9 @@ const CMDS=[
  {k:"▶",label:"PLAY — 2023 年から順にたどる（プレイヤーの左端）",fmt:"TIMELINE"}
 ];
 let palOpen=false,palIdx=0,palQ="";
-function openPalette(){palOpen=true;palQ="";palIdx=0;E("palette").classList.add("on");renderPalette()}
-function closePalette(){palOpen=false;E("palette").classList.remove("on")}
+function openPalette(){rememberFocus();palOpen=true;palQ="";palIdx=0;E("palette").classList.add("on");renderPalette();
+  requestAnimationFrame(()=>{const box=E("palette").querySelector(".box");if(box){box.setAttribute("tabindex","-1");box.focus()}})}
+function closePalette(){palOpen=false;E("palette").classList.remove("on");restoreFocus()}
 function palItems(){
   const list=CMDS;
   return palQ?list.filter(c=>(c.k+" "+c.label+" "+c.fmt).toLowerCase().includes(palQ.toLowerCase())):list;
@@ -1433,18 +1476,21 @@ function stopPlay(){if(ST.playTimer)clearInterval(ST.playTimer);ST.playTimer=nul
 function hasBirdKey(){return BIRD_IDS.every(id=>FOUND_BIRDS.has(id))}
 function openRoom(){
   if(!hasBirdKey())return;
+  rememberFocus();
   E("room").classList.add("on");document.body.classList.add("room-open");ST.room=true;
   if(!ST.game.pred||!ST.game.pred.length)newSentence();else renderRoom();
   requestAnimationFrame(()=>E("rclose").focus());
 }
-function closeRoom(){E("room").classList.remove("on");document.body.classList.remove("room-open");ST.room=false}
+function closeRoom(){E("room").classList.remove("on");document.body.classList.remove("room-open");ST.room=false;restoreFocus()}
 function renderRoom(){renderGame(E("rbody"))}
 
 /* ---------- 9. ATTENTION GAME ------------------------------------- */
 const PUNCT=/^[、。！？「」（）]+$/;
 function tokensOf(s){
   const out=[];let i=0;
-  s.key.forEach(([tok,n])=>{const at=s.jp.indexOf(tok,i);
+  s.key.forEach(([tok,n])=>{
+    const at=s.jp.indexOf(tok,i);
+    if(at<0){console.warn("tokensOf: key token not found in sentence",tok,s.jp);out.push({t:tok,key:0});i=Math.max(0,i)+tok.length;return}
     if(at>i)out.push({t:s.jp.slice(i,at),key:0});
     out.push({t:tok,key:n});i=at+tok.length});
   if(i<s.jp.length)out.push({t:s.jp.slice(i),key:0});
@@ -1464,7 +1510,7 @@ function scaleHtml(){
   });
   return '<div class="gscale2">'+bar+'</div><div class="gaxis">'+ax+'</div>'+
     '<p class="mono" style="font-size:10px;color:var(--muted);margin:-6px 0 12px">'+
-    '<span style="color:var(--accent)">■</span> あなたの予測 &nbsp; <span style="color:var(--accent2)">■</span> 実測（n=214 の読み手）'+
+    '<span style="color:var(--accent)">■</span> あなたの予測 &nbsp; <span style="color:var(--accent2)">■</span> 作例の配分'+
     ' &nbsp; <span style="color:var(--danger)">▁</span> 下の赤い帯 = 外した幅</p>';
 }
 function renderGame(b){
@@ -1472,7 +1518,7 @@ function renderGame(b){
   if(!g.pred||g.pred.length!==toks.length)g.pred=toks.map(()=>0);
   const totalKey=toks.reduce((a,t)=>a+t.key,0);
   const sum=g.pred.reduce((a,v)=>a+(v||0),0);
-  let h='<h3>01 注視のゲーム</h3><div class="lead">この文のどこに注意が集まるか、配分で予測してください（合計 100）。実測は、その語で読み手が実際に止まった回数の比です。</div>';
+  let h='<h3>01 注視のゲーム</h3><div class="lead">この文のどこに注意が集まるか、配分で予測してください（合計 100）。配分はデモ用の作例で、実測値ではありません。</div>';
   h+='<div class="inviewbox">'+(g.sent+1)+" / "+GAME_SENTENCES.length+"</div>";
   h+='<p class="gsent">'+toks.map((t,i)=>'<span class="w '+(g.scored?(t.key?"hit":"miss"):"")+'">'+esc(t.t)+"</span>").join("")+"</p>";
   h+='<p class="mono" style="font-size:10.5px;color:var(--muted);margin:-6px 0 12px">'+esc(s.en)+"</p>";
@@ -1500,17 +1546,18 @@ function renderGame(b){
       '<button class="btn" id="gzero">0 に戻す</button></div>';
   }
   if(g.scored){
-    const sc=g.scores[g.scores.length-1];
+    const sc=g.scores[g.sent];
     h+='<div class="gpass on" style="border-color:var(--line2);background:var(--panel2)"><b>この文 — '+sc+" / 100</b><br>"+
-      '<span style="color:var(--ink2);font-size:12.5px">'+g.feedback[g.feedback.length-1]+"</span></div>";
+      '<span style="color:var(--ink2);font-size:12.5px">'+g.feedback[g.sent]+"</span></div>";
     h+='<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'+
       (g.sent<GAME_SENTENCES.length-1?'<button class="btn primary" id="gnext">次の文へ</button>':'<button class="btn primary" id="gfinish">結果を見る</button>')+
       '<button class="btn" id="gredo">もう一度（同じ文）</button></div>';
   }
   if(g.final){
-    const avg=Math.round(g.scores.reduce((a,v)=>a+v,0)/g.scores.length);
+    const done=g.scores.map((v,i)=>typeof v==="number"?{i,v}:null).filter(Boolean);
+    const avg=done.length?Math.round(done.reduce((a,x)=>a+x.v,0)/done.length):0;
     h+='<div class="gpass '+(avg>=70?"on":"")+'" style="'+(avg>=70?"":"border-color:var(--line2)")+'">'+
-      "<b>平均 "+avg+" / 100</b><br>"+g.scores.map((v,i)=>(i+1)+" 文目 "+v).join(" · ")+
+      "<b>平均 "+avg+" / 100</b><br>"+done.map(x=>(x.i+1)+" 文目 "+x.v).join(" · ")+
       "<br>"+(avg>=70?"合格 — あなたは注意の行き先をほぼ当てています。この予測の仕方で、私は 3 本目の実験を組み直しました。"
         :"70 に届きませんでした。帯の幅より、外したセグメントのほうが大事です。もう一度どうぞ。")+"</div>";
     h+='<div style="margin-top:12px"><button class="btn" id="greset">最初から</button></div>';
@@ -1538,11 +1585,11 @@ function scoreSentence(){
   const act=toks.map(t=>t.key/totalKey*100);
   let dist=0;act.forEach((a,i)=>dist+=Math.abs(a-(g.pred[i]||0)));
   const sc=Math.max(0,Math.round(100-dist/2));
-  g.scores.push(sc);g.scored=true;
+  g.scores[g.sent]=sc;g.scored=true;
   const worst=toks.map((t,i)=>({t:t.t,d:Math.abs(act[i]-(g.pred[i]||0))})).sort((a,b)=>b.d-a.d)[0];
   g.feedback=g.feedback||[];
-  g.feedback.push("いちばん外したのは「"+worst.t+"」（差 "+Math.round(worst.d)+" ポイント）。"+
-    (sc>=90?"ほぼ完全です。":sc>=75?"良い読みです。":"帯の位置を、もう一度見てください。"));
+  g.feedback[g.sent]="いちばん外したのは「"+worst.t+"」（差 "+Math.round(worst.d)+" ポイント）。"+
+    (sc>=90?"ほぼ完全です。":sc>=75?"良い読みです。":"帯の位置を、もう一度見てください。");
   renderRoom();
 }
 function finishGame(){ST.game.final=true;renderRoom()}
@@ -1558,7 +1605,7 @@ function syncBirdHunt(){
     button.setAttribute("aria-hidden",found?"true":"false");
   });
   const keyed=hasBirdKey();
-  E("doordock").hidden=!keyed;
+  const dd=E("doordock");if(dd)dd.hidden=!keyed;
   document.body.classList.toggle("bird-keyed",keyed);
 }
 function collectBird(id){
@@ -1566,19 +1613,19 @@ function collectBird(id){
   FOUND_BIRDS.add(id);LS.set(KEY.birds,[...FOUND_BIRDS]);syncBirdHunt();
 }
 $$('.secret-bird[data-bird]').forEach(button=>button.addEventListener("click",()=>collectBird(button.dataset.bird)));
-E("doorbtn").addEventListener("click",openRoom);
-E("p-play").addEventListener("click",()=>{ST.playing?stopPlay():playTimeline()});
+on("doorbtn","click",openRoom);
+on("p-play","click",()=>{ST.playing?stopPlay():playTimeline()});
 $$("#player [data-cmd]").forEach(b=>b.addEventListener("click",()=>runCmd(b.dataset.cmd)));
-E("rclose").onclick=closeRoom;
-E("room").addEventListener("click",e=>{if(e.target===E("room"))closeRoom()});
+const rcloseEl=E("rclose");if(rcloseEl)rcloseEl.onclick=closeRoom;
+on("room","click",e=>{if(e.target===E("room"))closeRoom()});
 
 /* game interactions delegated */
-E("rbody").addEventListener("input",e=>{
+on("rbody","input",e=>{
   const inp=e.target.closest("input[data-i]");if(!inp)return;
   const i=+inp.dataset.i;let v=parseInt(inp.value||"0",10);if(isNaN(v))v=0;
   v=Math.max(0,Math.min(100,v));ST.game.pred[i]=v;gameUpdateVisual();
 });
-E("rbody").addEventListener("click",e=>{
+on("rbody","click",e=>{
   if(!e.target.closest("#gscorebtn,#geven,#gfill,#gzero,#gnext,#gredo,#gfinish,#greset"))return;
   const g=ST.game;
   if(e.target.closest("#gscorebtn")){scoreSentence();return}
@@ -1598,7 +1645,10 @@ E("rbody").addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&!aboutModal.hidden){closeAbout();return}
   if(!document.body.classList.contains("playful-mode"))return;
-  const tag=(e.target.tagName||"").toLowerCase(),typing=tag==="input"||tag==="textarea";
+  const tg=e.target||{};
+  const tag=(tg.tagName||"").toLowerCase(),typing=tag==="input"||tag==="textarea"||!!(tg.closest&&tg.closest("[contenteditable='true']"));
+  if(typing&&e.key!=="Escape")return;
+  if(e.key==="Tab"){const ovl=document.querySelector(".ovl.on");if(ovl&&trapTab(e,ovl))return}
   if(ST.playing&&e.key==="Escape"){stopPlay();toast("PLAY — 止めました")}
   if(e.key==="Escape"){
     if(palOpen)closePalette();
@@ -1623,7 +1673,6 @@ document.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();
   if("dlrmkg".includes(k)&&k.length===1){e.preventDefault();runCmd(k)}
 });
-if(E("presshint"))E("presshint").addEventListener("click",()=>openPalette());
 
 /* ---------- 15. INIT ---------------------------------------------- */
 function init(){
@@ -1633,11 +1682,15 @@ function init(){
   ST.motion=LS.get(KEY.motion,null);
   document.body.classList.toggle("no-motion",REDUCED());
   ["atlas-ach","atlas-frag","atlas-choice","atlas-last","atlas-seen","atlas-ncr","atlas-ncr2","atlas-done"].forEach(k=>LS.del(k));
-  renderMeta();renderSub();renderAtlas();renderPapers();renderPalette();syncBirdHunt();
-  const savedAsof=LS.get(KEY.asof,2026);
-  const a=savedAsof===2025?2026:Math.max(2023,Math.min(2026,savedAsof));
-  if(a!==2026){E("asof").value=a;E("asof").dispatchEvent(new Event("input"))}
+  renderSub();syncBirdHunt();
+  const saved=LS.get(KEY.asof,null);
+  setAsof(Number.isFinite(saved)?saved:47,false);
   ST.quiet=false;
+}
+function bootAtlas(){
+  if(atlasBooted)return;
+  atlasBooted=true;
+  renderMeta();renderAtlas();renderPapers();renderPalette();
 }
 /* テスト用の読み取り口（書き換えはしない） */
 window.ATLAS={tokensOf,perfect:i=>{
@@ -1645,7 +1698,11 @@ window.ATLAS={tokensOf,perfect:i=>{
   const out=t.map(x=>Math.floor(x.key/tot*100));
   const rest=100-out.reduce((a,b)=>a+b,0);
   out[out.indexOf(Math.max.apply(null,out))]+=rest;return out},
-  state:()=>({birds:[...FOUND_BIRDS],key:hasBirdKey(),room:ST.room})};
+  state:()=>({birds:[...FOUND_BIRDS],key:hasBirdKey(),room:ST.room,booted:atlasBooted}),
+  game:()=>({sent:ST.game.sent,scores:ST.game.scores.slice(),final:ST.game.final,scored:ST.game.scored}),
+  sentences:()=>GAME_SENTENCES.map(s=>({jp:s.jp,keys:s.key.map(k=>k[0])})),
+  tokensCheck:()=>GAME_SENTENCES.map(s=>tokensOf(s).map(t=>t.t).join("")===s.jp),
+  toggle:()=>toggleAtlasView()};
 init();
 
 </script>

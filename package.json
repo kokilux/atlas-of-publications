@@ -1,13 +1,24 @@
 {
   "name": "atlas-of-publications",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
-  "description": "ATLAS OF PUBLICATIONS — 静的 HTML 1 ファイルの研究者サイト（地図・隠し要素・伏線回収）",
+  "description": "研究者サイト — 公開プロフィール（既定）と隠し ATLAS ビューを 1 枚の静的 HTML にまとめたもの",
   "scripts": {
-    "test": "node tests/run-all.js",
-    "serve": "python3 -m http.server 8000"
+    "serve": "node scripts/serve.js",
+    "check": "node tests/static-checks.js",
+    "test": "node tests/static-checks.js && node tests/run-all.js",
+    "test:install": "playwright install chromium"
   },
   "devDependencies": {
     "playwright": "^1.49.1"
-  }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kokilux/atlas-of-publications.git"
+  },
+  "homepage": "https://github.com/kokilux/atlas-of-publications",
+  "license": "UNLICENSED"
 }

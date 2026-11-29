@@ -1,227 +1,370 @@
-/* ATLAS OF PUBLICATIONS — end-to-end run (Playwright chromium)
-   13 flows / network view + YouTube layer + hidden room, screenshots, error count. */
-const {chromium}=require('/home/user/node_modules/playwright');
-const fs=require('fs');
-const URL=process.env.URL||'http://127.0.0.1:8000/index.html';
-const OUT='/home/user/shots';
-if(!fs.existsSync(OUT))fs.mkdirSync(OUT,{recursive:true});
+#!/usr/bin/env node
+"use strict";
+/* ATLAS — end-to-end run (Playwright chromium).
+   Covers both surfaces: the public profile (default) and the hidden ATLAS view.
+   The harness starts its own static server, so `npm test` needs no second terminal. */
+const fs = require("node:fs");
+const path = require("node:path");
+const { createStaticServer } = require("../scripts/serve");
 
-const report=[];const errs=[];
-let pass=0,fail=0;
-function check(name,cond,extra){
-  const ok=!!cond; ok?pass++:fail++;
-  report.push((ok?'  ok  ':'  FAIL')+'  '+name+(extra!==undefined&&!ok?'   ['+extra+']':(extra!==undefined?'   '+extra:'')));
+let chromium;
+try {
+  ({ chromium } = require("playwright"));
+} catch {
+  console.error("playwright is not installed. Run: npm install && npx playwright install chromium");
+  process.exit(1);
 }
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
-(async()=>{
-  const browser=await chromium.launch();
-  const ctx=await browser.newContext({viewport:{width:1440,height:960},deviceScaleFactor:2,locale:'ja-JP'});
-  const page=await ctx.newPage();
-  page.on('pageerror',e=>errs.push('pageerror: '+e.message+'  @ '+((e.stack||'').split('\n')[1]||'').trim()));
-  page.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
+const ROOT = path.resolve(__dirname, "..");
+const SHOTS = path.join(ROOT, "shots");
+const REPORT = path.join(__dirname, "last-run.txt");
+if (!fs.existsSync(SHOTS)) fs.mkdirSync(SHOTS, { recursive: true });
 
-  /* ---- 1. load / structure ---- */
-  await page.goto(URL,{waitUntil:'load'});await sleep(600);
-  check('1.1 #papers renders 10 rows',await page.locator('#papers .paper').count()===10,await page.locator('#papers .paper').count());
-  check('1.2 network has 10 nodes',await page.locator('#mapsvg .node').count()===10);
-  check('1.3 network has 8 edges',await page.locator('#mapsvg .edge').count()===8);
-  check('1.4 2 live edges into the unnamed paper',await page.locator('#mapsvg .edge.live').count()===2);
-  check('1.5 cluster hulls published',await page.locator('#mapsvg .hull').count()===3);
-  check('1.6 channel banner + avatar drawn',await page.locator('.banner .wm').count()===1&&await page.locator('.avatar').count()===1);
-  check('1.7 handle line present',(await page.locator('.chinfo .handle').innerText()).includes('@minato.shirasuna'));
-  check('1.8 channel tabs (4)',await page.locator('#ctabs button').count()===4);
-  check('1.9 index rows are plain (no thumbnails)',await page.locator('#papers .thumb').count()===0);
-  check('1.10 unique element ids',await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return new Set(ids).size===ids.length}));
-  check('1.11 no external subresources',await page.evaluate(()=>[...document.querySelectorAll('link,script,img,iframe')].map(e=>e.src||e.href||'').filter(u=>u&&!u.startsWith(location.origin)&&!u.startsWith('data:')).length===0));
-  check('1.12 no external requests',await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>!r.name.startsWith('http://127.0.0.1')&&!r.name.startsWith('http://localhost')).length===0));
-  check('1.13 stats line counts nodes/edges/density',/ノード 10/.test(await page.locator('#mapnote').innerText())&&/エッジ 8/.test(await page.locator('#mapnote').innerText()),await page.locator('#mapnote').innerText());
-  check('1.14 copy says YouTube (not NLP)',(await page.locator('.chinfo .def').innerText()).includes('YouTube'));
-  await page.screenshot({path:OUT+'/01-desktop-dark.png',fullPage:true});
+const report = [];
+const errs = [];
+let pass = 0;
+let fail = 0;
+const check = (name, cond, extra) => {
+  const ok = !!cond;
+  ok ? pass++ : fail++;
+  report.push((ok ? "  ok  " : "  FAIL") + "  " + name + (extra !== undefined ? "   [" + extra + "]" : ""));
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  /* ---- 1b. channel header: 登録 + タブ ---- */
-  check('1b.1 subscribe button label',(await page.locator('#subtxt').innerText()).includes('更新を受け取る'));
-  await page.click('#subbtn');await sleep(300);
-  check('1b.2 subscribe toggles',(await page.locator('#subtxt').innerText()).includes('登録済み'));
-  check('1b.3 登録 record unlocked',await page.evaluate(()=>JSON.parse(localStorage.getItem('atlas-ach')||'[]').includes('sub')));
-  check('1b.4 toast promises 0 bytes',(await page.locator('#toasts').innerText()).includes('0 bytes'));
-  await page.click('#ctabs button[data-tab="index"]');await sleep(900);
-  const scrolled=await page.evaluate(()=>window.scrollY);
-  check('1b.5 tab scrolls to a section',scrolled>200,scrolled);
-  check('1b.6 tab marks itself current',await page.locator('#ctabs button[data-tab="index"]').getAttribute('aria-current')==='true');
-  await page.evaluate(()=>window.scrollTo(0,0));await sleep(400);
+const badResponses = [];
 
-  /* ---- 2. cat is visible before anything ---- */
-  check('2.1 cat dock visible on load',await page.locator('#catdock button').isVisible());
-  check('2.2 cat badge visible before key',await page.locator('#catdock .badge').isVisible());
-  check('2.3 door hidden before key',await page.locator('#doordock[hidden]').count()===1);
+async function enter(page) {
+  await page.evaluate(() => window.ATLAS.toggle());
+  await page.waitForTimeout(180);
+}
+async function setAsof(page, idx) {
+  await page.evaluate((i) => {
+    const el = document.getElementById("asof");
+    el.value = String(i);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }, idx);
+  await page.waitForTimeout(220);
+}
+async function fillEven(page) {
+  const inputs = page.locator("#rbody .grow input");
+  const n = await inputs.count();
+  const base = Math.floor(100 / n);
+  const first = 100 - base * (n - 1);
+  for (let i = 0; i < n; i++) await inputs.nth(i).fill(String(i === 0 ? first : base));
+  await page.waitForTimeout(120);
+}
 
-  /* ---- 3. node → drawer ---- */
-  await page.click('#mapsvg .hit[data-id="p3"]');await sleep(320);
-  check('3.1 drawer opens on node click',await page.locator('#drawer.on').count()===1);
-  check('3.2 drawer shows YouTube-era title',(await page.locator('#dbody').innerText()).includes('Vertical Video'));
-  await page.click('#dbody [data-goto="p3"]');await sleep(700);
-  check('3.3 index row focused and drawer closed',await page.locator('#drawer.on').count()===0&&await page.locator('#p-p3').count()===1);
+(async () => {
+  const server = createStaticServer(ROOT);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = server.address().port;
+  const base = `http://127.0.0.1:${port}/index.html`;
 
-  /* ---- 4. palette (all commands, no hidden easter egg) ---- */
-  await page.keyboard.press('?');await sleep(200);
-  check('4.1 palette opens',await page.locator('#palette.on').count()===1);
-  check('4.2 palette lists all 9 commands',await page.locator('#cmdlist li').count()===9,await page.locator('#cmdlist li').count());
-  await page.screenshot({path:OUT+'/03-palette.png'});
-  await page.keyboard.type('lay');await page.keyboard.press('Enter');await sleep(300);
-  check('4.3 filter+enter runs and closes',await page.locator('#palette.on').count()===0&&(await page.locator('#achline').innerText()).includes('組み替え'));
-  await page.keyboard.press('d');await sleep(250);
-  check('4.4 d switches to paper theme',await page.evaluate(()=>document.documentElement.dataset.theme)==='light');
-  await page.screenshot({path:OUT+'/04-desktop-paper.png',fullPage:true});
-  await page.keyboard.press('d');await sleep(200);
-  await page.keyboard.press('l');await sleep(250);
-  check('4.5 l draws lineage labels',await page.locator('#mapsvg .edgelab').count()===8);
-  await page.keyboard.press('l');await sleep(150);
+  const launchOpts = {};
+  if (process.env.CHROMIUM_EXECUTABLE) launchOpts.executablePath = process.env.CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch(launchOpts);
 
-  /* ---- 5. player = timeline ---- */
-  await page.locator('#player').scrollIntoViewIfNeeded();await sleep(200);
-  check('5.1 player has the AS OF scrubber',await page.locator('#player .yscrub').count()===1);
-  check('5.2 year bars drawn (6)',await page.locator('#ybars i').count()===6);
-  await page.locator('#asof').evaluate(el=>{el.value=2023;el.dispatchEvent(new Event('input',{bubbles:true}))});
-  await sleep(400);
-  check('5.3 scrub back to 2023',(await page.locator('#asofval').innerText()).includes('2023'));
-  check('5.4 6 ghost nodes (2024-2026)',await page.locator('#mapsvg .ghost').count()===6,await page.locator('#mapsvg .ghost').count());
-  await page.screenshot({path:OUT+'/06-asof-ghost.png'});
-  await page.click('#mapsvg .ghost .hit',{force:true});await sleep(400);
-  check('5.5 ghost click yields a fragment',(await page.locator('#rfrag').innerText()).replace(/\s/g,'').includes('1/4'));
-  await page.click('#asofreset');await sleep(300);
-  await page.click('#p-room');await sleep(300);
-  check('5.6 room button blocked without the key',await page.locator('#room.on').count()===0);
+  try {
+    /* ================= 1. public profile (the default surface) ================= */
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 2, locale: "ja-JP" });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errs.push("pageerror: " + e.message));
+    page.on("console", (m) => { if (m.type() === "error") errs.push("console: " + m.text()); });
+    page.on("response", (r) => { if (r.status() >= 400) badResponses.push(r.status() + " " + r.url()); });
+    page.on("requestfailed", (r) => badResponses.push("failed " + r.url()));
 
-  /* ---- 6. cat → key → door → room ---- */
-  await page.click('#catbtn2');await sleep(120);
-  await page.click('#catbtn2');await sleep(120);
-  check('6.1 badge still says ?',(await page.locator('#catdock .badge').innerText()).trim()==='?');
-  await page.click('#catbtn2');await sleep(400);
-  check('6.2 key returned: badge disappears',await page.locator('#catdock .badge').isHidden());
-  check('6.3 body marked keyed',await page.evaluate(()=>document.body.classList.contains('keyed')));
-  check('6.4 door visible',await page.locator('#doordock:not([hidden])').count()===1);
-  check('6.5 cat fragment a collected',(await page.locator('#rfrag').innerText()).replace(/\s/g,'').includes('2/4'));
-  await page.screenshot({path:OUT+'/07-cat-key-door.png'});
-  await page.click('#p-room');await sleep(400);
-  check('6.6 player button opens the room after the key',await page.locator('#room.on').count()===1);
-  check('6.7 terminal 2nd line is 前回来た',(((await page.locator('#rterm').textContent())||'').split('\n').filter(x=>x.trim())[1]||'').includes('前回来た'));
-  await page.screenshot({path:OUT+'/07b-room-game.png'});
+    await page.goto(base, { waitUntil: "load" });
+    await sleep(400);
 
-  /* ---- 7. attention game ---- */
-  const fillEven=async()=>{
-    const n=await page.locator('#rbody .grow input').count();
-    const base=Math.floor(100/n),first=100-base*(n-1);
-    for(let i=0;i<n;i++){await page.locator('#rbody .grow input').nth(i).fill(String(i===0?first:base))}
-  };
-  const scores=[];
-  for(let s=0;s<3;s++){
-    await fillEven();await sleep(150);
-    check('7.'+(s+1)+' total reaches 100',(await page.locator('#gsum').innerText())==='100');
-    await page.click('#gscorebtn');await sleep(280);
-    scores.push(await page.locator('#rbody .gpass').last().innerText());
-    if(s<2){await page.click('#gnext');await sleep(280)}
+    check("1.1 profile is the default surface", await page.locator("#simple-site").isVisible());
+    check("1.2 hidden atlas is not displayed", await page.locator("#playful-site").isHidden());
+    check("1.3 document title is the profile title", (await page.title()) === "Koki Ota — Researcher", await page.title());
+    check("1.4 h1 is the researcher name", (await page.locator(".simple-hero h1").innerText()).includes("太田 光紀"));
+    const h1Size = await page.locator(".simple-hero h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    check("1.5 hero name renders at the designed size (>=40px)", h1Size >= 40, h1Size + "px");
+    check("1.6 six research entries", (await page.locator("#simple-research .simple-paper").count()) === 6, await page.locator("#simple-research .simple-paper").count());
+    check("1.7 two education entries", (await page.locator("#simple-education .simple-paper").count()) === 2);
+    check("1.8 nav has 3 links and all anchors resolve", await page.evaluate(() =>
+      [...document.querySelectorAll(".simple-navlinks a")].length === 3 &&
+      [...document.querySelectorAll('.simple-navlinks a[href^="#"]')].every((a) => document.getElementById(a.getAttribute("href").slice(1)))));
+    const photo = await page.locator(".simple-profile-photo").evaluate((el) => ({ w: el.naturalWidth, src: el.currentSrc }));
+    check("1.9 profile photo loads (webp)", photo.w > 0 && /profile-photo\.webp/.test(photo.src), photo.w);
+    check("1.10 no horizontal overflow at 1440", await page.evaluate(() => document.scrollingElement.scrollWidth - window.innerWidth <= 1));
+    check("1.11 unique ids", await page.evaluate(() => {
+      const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
+      return new Set(ids).size === ids.length;
+    }));
+    check("1.12 no external subresources", await page.evaluate(() =>
+      [...document.querySelectorAll("link:not([rel=canonical]),script,img,iframe")].map((e) => e.src || e.href || "")
+        .filter((u) => u && !u.startsWith(location.origin) && !u.startsWith("data:")).length === 0));
+    check("1.13 favicon is declared", await page.locator('link[rel="icon"]').count() === 1);
+    await page.screenshot({ path: path.join(SHOTS, "01-profile.png"), fullPage: true });
+
+    /* ================= 2. entering the hidden view ================= */
+    await page.keyboard.type("atlas");
+    await sleep(300);
+    check("2.1 typing “atlas” opens the ATLAS view", await page.locator("#playful-site").isVisible());
+    check("2.2 profile is hidden", await page.locator("#simple-site").isHidden());
+    check("2.3 atlas booted on demand", await page.evaluate(() => window.ATLAS.state().booted));
+    check("2.4 toast confirms the mode switch", (await page.locator("#toasts").innerText()).includes("hidden mode"));
+    await page.screenshot({ path: path.join(SHOTS, "02-atlas.png"), fullPage: true });
+
+    /* ================= 3. atlas structure ================= */
+    check("3.1 six nodes", (await page.locator("#mapsvg .node").count()) === 6, await page.locator("#mapsvg .node").count());
+    check("3.2 four lineage edges", (await page.locator("#mapsvg .edge").count()) === 4, await page.locator("#mapsvg .edge").count());
+    check("3.3 no ghost nodes at the default as-of", (await page.locator("#mapsvg .ghost").count()) === 0);
+    check("3.4 four theme hulls", (await page.locator("#mapsvg .hull").count()) === 4);
+    check("3.5 three channel tabs", (await page.locator("#ctabs button").count()) === 3);
+    check("3.6 stats line reports 6 nodes / 4 edges", /ノード 6/.test(await page.locator("#mapnote").innerText()) && /エッジ 4/.test(await page.locator("#mapnote").innerText()), await page.locator("#mapnote").innerText());
+    check("3.7 render time is exposed for the metric command", (await page.locator("#renderinfo").count()) === 1);
+    check("3.8 map is exposed as a group, not a single image", (await page.locator("#mapsvg").getAttribute("role")) === "group");
+    await page.locator("#btnLegend").click();
+    check("3.9 legend opens with 7 entries", (await page.locator("#legend span").count()) === 7, await page.locator("#legend span").count());
+    await page.locator("#btnLegend").click();
+
+    /* ================= 4. theme filter chips (regression: #chips was missing) ================= */
+    check("4.1 four theme chips render", (await page.locator("#chips button").count()) === 4, await page.locator("#chips button").count());
+    await page.locator("#chips button").first().click();
+    await sleep(200);
+    check("4.2 filtering dims other themes", (await page.locator("#mapsvg .node.dim").count()) > 0);
+    check("4.3 chipboard announces the filter", (await page.locator("#chipboard").innerText()).includes("FILTER"));
+    check("4.4 index is filtered too", (await page.locator("#papers .paper").count()) < 6);
+    await page.locator("#chips button").first().click();
+    await sleep(200);
+    check("4.5 clearing the filter restores all nodes", (await page.locator("#mapsvg .node.dim").count()) === 0);
+
+    /* ================= 5. drawer + links + copy ================= */
+    await page.locator('#mapsvg .hit[data-id="p1"]').dispatchEvent("click");
+    await sleep(250);
+    check("5.1 node opens the drawer", (await page.locator("#drawer.on").count()) === 1);
+    check("5.2 drawer title carries the venue", (await page.locator("#dtitle").innerText()).includes("JSAI"));
+    check("5.3 drawer exposes a DOI link", (await page.locator(".drawer-links a").first().getAttribute("href") || "").includes("doi.org"));
+    check("5.4 focus moves into the dialog", await page.evaluate(() => document.activeElement && document.activeElement.id === "dclose"));
+    const beforeCopy = await page.locator("[data-copycitation]").innerText();
+    await page.locator("[data-copycitation]").click();
+    await sleep(250);
+    check("5.5 copy reports a real result", (await page.locator("[data-copycitation]").innerText()) !== beforeCopy);
+    await page.keyboard.press("Escape");
+    await sleep(200);
+    check("5.6 Escape closes the drawer", (await page.locator("#drawer.on").count()) === 0);
+    await page.screenshot({ path: path.join(SHOTS, "03-drawer.png") });
+
+    /* ================= 6. command palette ================= */
+    await page.keyboard.press("?");
+    await sleep(200);
+    check("6.1 palette opens", (await page.locator("#palette.on").count()) === 1);
+    check("6.2 seven commands listed", (await page.locator("#cmdlist li").count()) === 7, await page.locator("#cmdlist li").count());
+    check("6.3 focus moves into the palette", await page.evaluate(() => document.activeElement && document.activeElement.classList.contains("box")));
+    await page.keyboard.type("lay");
+    await page.keyboard.press("Enter");
+    await sleep(300);
+    check("6.4 filter+enter runs the command", (await page.locator("#palette.on").count()) === 0 && (await page.locator("#toasts").innerText()).includes("配置"));
+    await page.keyboard.press("d");
+    await sleep(200);
+    check("6.5 d switches to the paper theme", (await page.evaluate(() => document.documentElement.dataset.theme)) === "light");
+    await page.keyboard.press("d");
+    await sleep(200);
+    await page.keyboard.press("g");
+    await sleep(200);
+    check("6.6 g renders the metric line", (await page.locator("#mapnote").innerText()).includes("METRIC"));
+    await page.keyboard.press("g");
+    await sleep(150);
+    await page.screenshot({ path: path.join(SHOTS, "04-palette.png") });
+
+    /* ================= 7. subscribe feedback (regression: toast was a stub) ================= */
+    await page.locator("#subbtn").click();
+    await sleep(350);
+    check("7.1 subscribe toggles", (await page.locator("#subtxt").innerText()).includes("登録済み"));
+    check("7.2 the 0-bytes promise is actually shown", (await page.locator("#toasts").innerText()).includes("0 bytes"), await page.locator("#toasts").innerText());
+
+    /* ================= 8. AS OF: ghosts, toast, persistence ================= */
+    await setAsof(page, 0);
+    check("8.1 label reads 2023.01", (await page.locator("#asofval").innerText()).includes("2023.01"));
+    check("8.2 all six papers become ghosts", (await page.locator("#mapsvg .ghost").count()) === 6, await page.locator("#mapsvg .ghost").count());
+    await page.locator("#mapsvg .ghost .hit").first().dispatchEvent("click");
+    await sleep(250);
+    check("8.3 ghost click explains itself", (await page.locator("#toasts").innerText()).includes("未発表"));
+    await page.screenshot({ path: path.join(SHOTS, "05-ghosts.png") });
+
+    await page.reload({ waitUntil: "load" });
+    await sleep(400);
+    check("8.4 saved as-of survives reload", (await page.locator("#asof").inputValue()) === "0", await page.locator("#asof").inputValue());
+    check("8.5 atlas stays lazy after reload", (await page.evaluate(() => window.ATLAS.state().booted)) === false);
+    await enter(page);
+    check("8.6 restored view still shows ghosts", (await page.locator("#mapsvg .ghost").count()) === 6);
+    await page.locator("#asofreset").click();
+    await sleep(250);
+    check("8.7 reset returns to 2026.12", (await page.locator("#asofval").innerText()).includes("2026.12"));
+
+    /* ================= 9. three birds → door ================= */
+    const bird = (id) => page.locator(`.secret-bird[data-bird="${id}"]`);
+    check("9.1 door is absent before any bird", await page.locator("#doordock[hidden]").count() === 1);
+    await bird("banner").click();
+    await sleep(150);
+    check("9.2 one bird collected", (await page.evaluate(() => window.ATLAS.state().birds)).length === 1);
+    check("9.3 door still absent", await page.locator("#doordock[hidden]").count() === 1);
+    await page.evaluate(() => { const b = document.querySelector('[data-bird="banner"]'); b.click(); b.click(); b.click(); });
+    check("9.4 repeated taps do not count", (await page.evaluate(() => window.ATLAS.state().birds)).length === 1);
+    await bird("map").click();
+    await bird("index").click();
+    await sleep(250);
+    check("9.5 three birds unlock the door", await page.locator("#doordock:not([hidden])").count() === 1);
+    check("9.6 key state is exposed", await page.evaluate(() => window.ATLAS.state().key));
+    await page.screenshot({ path: path.join(SHOTS, "06-birds.png") });
+    await page.reload({ waitUntil: "load" });
+    await sleep(350);
+    check("9.7 birds survive reload", await page.locator("#doordock:not([hidden])").count() === 1);
+
+    /* ================= 10. room + attention game ================= */
+    await enter(page);
+    await page.locator("#doorbtn").click();
+    await sleep(350);
+    check("10.1 door opens the room", (await page.locator("#room.on").count()) === 1);
+    check("10.2 room has only the game", (await page.locator("#rbody h3").count()) === 1 && (await page.locator("#rnav").count()) === 0);
+    await fillEven(page);
+    check("10.3 even split totals 100", (await page.locator("#gsum").innerText()) === "100");
+    await page.locator("#gscorebtn").click();
+    await sleep(300);
+    const firstScore = await page.locator("#rbody .gpass").last().innerText();
+    check("10.4 scoring returns a score", /\d+ \/ 100/.test(firstScore), firstScore.split("\n")[0]);
+    await page.locator("#gredo").click();
+    await sleep(250);
+    await fillEven(page);
+    await page.locator("#gscorebtn").click();
+    await sleep(300);
+    const afterRedo = await page.evaluate(() => window.ATLAS.game().scores.filter((v) => typeof v === "number").length);
+    check("10.5 re-scoring a sentence does not double count", afterRedo === 1, afterRedo);
+    for (let s = 1; s < 3; s++) {
+      await page.locator("#gnext").click();
+      await sleep(250);
+      await fillEven(page);
+      await page.locator("#gscorebtn").click();
+      await sleep(300);
+    }
+    await page.locator("#gfinish").click();
+    await sleep(300);
+    const finalText = await page.locator("#rbody .gpass").last().innerText();
+    check("10.6 final average uses three sentences", /平均 \d+/.test(finalText) && (finalText.match(/文目/g) || []).length === 3, finalText.replace(/\n/g, " ").slice(0, 60));
+    check("10.7 finished game is exposed for tests", await page.evaluate(() => window.ATLAS.game().final));
+    await page.screenshot({ path: path.join(SHOTS, "07-room.png") });
+    await page.keyboard.press("Escape");
+    await sleep(250);
+    check("10.8 Escape closes the room", (await page.locator("#room.on").count()) === 0);
+
+    /* ================= 11. world-map mode ================= */
+    await page.locator('[data-mapmode="places"]').click();
+    await sleep(300);
+    check("11.1 places mode renders", (await page.locator("#mapsvg").getAttribute("data-mode")) === "places");
+    check("11.2 six presentation pins", (await page.locator("#mapsvg .place-pin").count()) === 6, await page.locator("#mapsvg .place-pin").count());
+    check("11.3 mapmode buttons expose aria-pressed", (await page.locator('[data-mapmode="places"]').getAttribute("aria-pressed")) === "true");
+    await page.screenshot({ path: path.join(SHOTS, "08-world.png") });
+    await page.locator('[data-mapmode="cluster"]').click();
+    await sleep(200);
+
+    /* ================= 12. print + reduced motion ================= */
+    await page.emulateMedia({ media: "print" });
+    check("12.1 print hides the birds", await page.locator(".secret-bird").first().isHidden());
+    check("12.2 print hides the player", await page.locator("#player").isHidden());
+    await page.screenshot({ path: path.join(SHOTS, "09-print.png"), fullPage: true });
+    await page.emulateMedia({ media: "screen" });
+    await ctx.close();
+
+    const rm = await browser.newContext({ viewport: { width: 1200, height: 900 }, reducedMotion: "reduce", locale: "ja-JP" });
+    const rp = await rm.newPage();
+    rp.on("pageerror", (e) => errs.push("reduced-motion pageerror: " + e.message));
+    await rp.goto(base, { waitUntil: "load" });
+    await sleep(350);
+    check("12.3 reduced-motion marks the body", await rp.evaluate(() => document.body.classList.contains("no-motion")));
+    await enter(rp);
+    check("12.4 reduced-motion renders a static map", (await rp.locator("#renderinfo").innerText()) === "static", await rp.locator("#renderinfo").innerText());
+    check("12.5 pulse animation is disabled", (await rp.locator("#mapsvg .node.pulse .disc").first().evaluate((el) => getComputedStyle(el).animationName)) === "none");
+    await rm.close();
+
+    /* ================= 13. keyboard-only bird hunt ================= */
+    const kb = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "ja-JP" });
+    const kp = await kb.newPage();
+    kp.on("pageerror", (e) => errs.push("keyboard pageerror: " + e.message));
+    await kp.goto(base, { waitUntil: "load" });
+    await sleep(300);
+    await enter(kp);
+    for (const id of ["banner", "map", "index"]) {
+      await kp.locator(`.secret-bird[data-bird="${id}"]`).focus();
+      await kp.keyboard.press("Enter");
+      await sleep(120);
+    }
+    check("13.1 birds can be collected with Enter", await kp.evaluate(() => window.ATLAS.state().key));
+    await kp.locator("#doorbtn").focus();
+    await kp.keyboard.press("Enter");
+    await sleep(300);
+    check("13.2 door opens from the keyboard", (await kp.locator("#room.on").count()) === 1);
+    await kp.keyboard.press("Escape");
+    await sleep(200);
+    check("13.3 Escape closes it again", (await kp.locator("#room.on").count()) === 0);
+    await kb.close();
+
+    /* ================= 14. legacy storage must not unlock anything ================= */
+    const lg = await browser.newContext({ viewport: { width: 1200, height: 900 }, locale: "ja-JP" });
+    const lp = await lg.newPage();
+    lp.on("pageerror", (e) => errs.push("legacy pageerror: " + e.message));
+    await lg.addInitScript(() => {
+      try {
+        localStorage.setItem("atlas-ach", JSON.stringify(["banner", "map", "index"]));
+        localStorage.setItem("atlas-frag", JSON.stringify(["a", "b", "c", "d"]));
+        localStorage.setItem("atlas-done", "true");
+      } catch {}
+    });
+    await lp.goto(base, { waitUntil: "load" });
+    await sleep(300);
+    await enter(lp);
+    check("14.1 legacy keys do not unlock the door", await lp.locator("#doordock[hidden]").count() === 1);
+    check("14.2 legacy keys are wiped on load", await lp.evaluate(() => !localStorage.getItem("atlas-ach") && !localStorage.getItem("atlas-frag")));
+    await lg.close();
+
+    /* ================= 15. mobile 390 ================= */
+    const mob = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "ja-JP" });
+    const mp = await mob.newPage();
+    mp.on("pageerror", (e) => errs.push("mobile pageerror: " + e.message));
+    await mp.goto(base, { waitUntil: "load" });
+    await sleep(400);
+    check("15.1 no horizontal overflow on 390px", (await mp.evaluate(() => document.scrollingElement.scrollWidth - window.innerWidth)) <= 1);
+    const mh1 = await mp.locator(".simple-hero h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    check("15.2 hero name is >=40px on mobile", mh1 >= 40, mh1 + "px");
+    await mp.screenshot({ path: path.join(SHOTS, "10-mobile-profile.png"), fullPage: true });
+    await enter(mp);
+    const bb = await mp.locator('.secret-bird[data-bird="banner"]').boundingBox();
+    check("15.3 bird hit area is at least 32px", bb && bb.width >= 32 && bb.height >= 32, bb && `${Math.round(bb.width)}x${Math.round(bb.height)}`);
+    for (const id of ["banner", "map", "index"]) { await mp.locator(`.secret-bird[data-bird="${id}"]`).tap(); await sleep(120); }
+    await mp.locator("#doorbtn").tap();
+    await sleep(350);
+    check("15.4 room is reachable on mobile", (await mp.locator("#room.on").count()) === 1);
+    await mp.screenshot({ path: path.join(SHOTS, "11-mobile-room.png") });
+    await mob.close();
+
+    /* ================= 16. no runtime errors, no broken requests ================= */
+    check("16.1 no console errors or page errors", errs.length === 0, errs.slice(0, 2).join(" | "));
+    check("16.2 no 4xx/5xx responses", badResponses.length === 0, badResponses.slice(0, 3).join(" | "));
+  } finally {
+    await browser.close();
+    await new Promise((r) => server.close(r));
+    const out = [
+      "ATLAS — run-all summary",
+      "",
+      ...report,
+      "",
+      "pageerrors / console errors: " + errs.length,
+      ...errs.map((e) => "   " + e),
+      "bad responses: " + badResponses.length,
+      ...badResponses.map((e) => "   " + e),
+      "",
+      `flows passed ${pass} / ${pass + fail}`,
+    ].join("\n");
+    fs.writeFileSync(REPORT, out);
+    console.log(out);
+    process.exitCode = fail || errs.length || badResponses.length ? 1 : 0;
   }
-  check('8.1 even split scores in 40-78',scores.every(t=>{const m=t.match(/(\d+) \/ 100/);return m&&+m[1]>=40&&+m[1]<=78}),scores.map(t=>t.match(/(\d+) \/ 100/)[1]).join('/'));
-  await page.click('#gfinish');await sleep(300);
-  check('8.2 average shown',/平均 \d+/.test(await page.locator('#rbody .gpass').last().innerText()));
-  await page.click('#greset');await sleep(300);
-  const near=await page.evaluate(()=>window.ATLAS.perfect(0));
-  for(let i=0;i<near.length;i++){await page.locator('#rbody .grow input').nth(i).fill(String(near[i]))}
-  await sleep(150);
-  if(await page.locator('#gfill').isVisible().catch(()=>false)){await page.click('#gfill');await sleep(250)}
-  await page.click('#gscorebtn');await sleep(300);
-  const pm=(await page.locator('#rbody .gpass').last().innerText()).match(/(\d+) \/ 100/);
-  check('8.3 near-perfect scores >=98',pm&&+pm[1]>=98,pm&&pm[1]);
-  await page.screenshot({path:OUT+'/08-game-result.png'});
-
-  /* ---- 9. experiments ---- */
-  await page.click('#rnav button:nth-child(2)');await sleep(300);
-  check('9.1 five runs listed',await page.locator('#flist li').count()===5);
-  check('9.2 #0302 mentions the session-order bug',(await page.locator('#flist li[data-x="#0302"]').innerText()).includes('振動'));
-  for(const id of ['#0338','#0302','#0291']){await page.click('#flist li[data-x="'+id+'"]');await sleep(220)}
-  check('9.3 3 runs read -> 失敗 record',(await page.locator('#achline').innerText()).includes('失敗'));
-  check('9.4 #0291 yields fragment c',(await page.locator('#rfrag').innerText()).replace(/\s/g,'').includes('3/4'));
-  await page.screenshot({path:OUT+'/09-experiment.png'});
-
-  /* ---- 10. history → reveal → choice ---- */
-  await page.click('#rnav button:nth-child(3)');await sleep(300);
-  check('10.1 ten papers with history',await page.locator('#rbody .histpaper').count()===10);
-  await page.click('[data-hist2="p10"]');await sleep(400);
-  check('10.2 fragment d collected',(await page.locator('#rfrag').innerText()).replace(/\s/g,'').includes('4/4'));
-  check('10.3 chain revealed',await page.evaluate(()=>document.body.dataset.chain)==='1');
-  check('10.4 mutual link visible',(await page.locator('#rbody').innerText()).includes('相互リンク'));
-  await page.screenshot({path:OUT+'/11-reveal-choice.png'});
-  await page.click('[data-choice="log"]');await sleep(300);
-  check('10.5 choice recorded in terminal',((await page.locator('#rterm').textContent())||'').includes('log'));
-  await page.click('#rclose');await sleep(300);
-  await page.click('#catbtn');await sleep(400);
-  check('10.6 after reveal the cat speaks',((await page.locator('#toasts').innerText())||'').length>0);
-  check('10.7 index gained 1 extra row',await page.locator('#pc-row').count()===1);
-  check('10.8 投稿から N 日 on the unnamed node',await page.locator('#mapsvg .node .edgelab').count()>=1);
-
-  /* ---- 11. oracle / play / filters / persistence ---- */
-  await page.keyboard.press('y');await sleep(200);
-  await page.locator('#mapwrap').scrollIntoViewIfNeeded();await sleep(400);
-  const box=await page.locator('#mapwrap').boundingBox();
-  await page.mouse.click(box.x+box.width*0.30,box.y+box.height*0.30);await sleep(400);
-  check('11.1 oracle point placed',await page.locator('#mapsvg .mylab').count()===1);
-  await page.keyboard.press('y');await sleep(150);
-  await page.locator('#player').scrollIntoViewIfNeeded();await sleep(200);
-  await page.click('#p-play');
-  let played=2021;
-  for(let i=0;i<24;i++){await sleep(300);played=+(await page.locator('#asof').inputValue());if(played>=2026)break}
-  await sleep(300);
-  check('11.2 PLAY drives to 2026',played>=2026,played);
-  await page.keyboard.press('Escape');await sleep(300);
-  check('11.3 再生 record unlocked',await page.evaluate(()=>JSON.parse(localStorage.getItem('atlas-ach')||'[]').includes('replay')));
-  await page.click('#chips .chip:nth-child(1)');await sleep(300);
-  check('11.4 theme filter dims other clusters',await page.locator('#mapsvg .node.dim').count()>0);
-  await page.click('#chips .chip:nth-child(1)');await sleep(250);
-  await page.reload({waitUntil:'load'});await sleep(600);
-  check('11.5 fragments survive reload',(await page.locator('#rfrag').innerText()).replace(/\s/g,'').includes('4/4'));
-  check('11.6 key state survives reload',await page.locator('#doordock:not([hidden])').count()===1);
-  check('11.7 oracle survives reload',await page.locator('#mapsvg .mylab').count()===1);
-  await ctx.close();
-
-  /* ---- 12. mobile 390 ---- */
-  const m=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,locale:'ja-JP'});
-  const mp=await m.newPage();
-  mp.on('pageerror',e=>errs.push('mobile pageerror: '+e.message));
-  await mp.goto(URL,{waitUntil:'load'});await sleep(600);
-  const overflow=await mp.evaluate(()=>document.scrollingElement.scrollWidth-window.innerWidth);
-  check('12.1 no horizontal overflow on 390px',overflow<=1,'overflow='+overflow);
-  await mp.screenshot({path:OUT+'/13-mobile-dark.png',fullPage:true});
-  await mp.click('#catbtn2');await mp.click('#catbtn2');await mp.click('#catbtn2');await sleep(300);
-  await mp.click('#doorbtn');await sleep(400);
-  check('12.2 room reachable on mobile',await mp.locator('#room.on').count()===1);
-  await mp.screenshot({path:OUT+'/15-mobile-room.png'});
-  await m.close();
-
-  /* ---- 13. print / reduced motion ---- */
-  const p=await browser.newContext({viewport:{width:900,height:1200},locale:'ja-JP'});
-  const pp=await p.newPage();
-  await pp.goto(URL,{waitUntil:'load'});await sleep(400);
-  await pp.emulateMedia({media:'print'});
-  check('13.1 print hides player and cat',await pp.locator('#catdock').isHidden());
-  await pp.screenshot({path:OUT+'/16-print.png',fullPage:true});
-  await pp.emulateMedia({media:'screen',reducedMotion:'reduce'});
-  await pp.reload({waitUntil:'load'});await sleep(500);
-  check('13.2 reduced-motion renders static network',(await pp.locator('#renderinfo').innerText())==='static');
-  check('13.3 reduced-motion stops the halo animation',await pp.evaluate(()=>getComputedStyle(document.querySelector('#mapsvg .halo')).animationName==='none'));
-  await p.close();
-
-  await browser.close();
-  const out=['ATLAS — run-all summary','',...report,'',
-    'pageerrors / console errors: '+errs.length,...errs.map(e=>'   '+e),
-    '',`flows passed ${pass} / ${pass+fail}`].join('\n');
-  fs.writeFileSync('/home/user/tests/last-run.txt',out);
-  console.log(out);
-  process.exit(fail||errs.length?1:0);
-})().catch(e=>{
-  const out=['ATLAS — run-all summary (aborted)','',...report,'','HARNESS ERROR: '+e.message,'',
-    'pageerrors / console errors: '+errs.length,...errs.map(x=>'   '+x),'',
-    `flows passed ${pass} / ${pass+fail}`].join('\n');
-  fs.writeFileSync('/home/user/tests/last-run.txt',out);
-  console.error(out);process.exit(2);
+})().catch((e) => {
+  const out = ["ATLAS — run-all summary (aborted)", "", ...report, "", "HARNESS ERROR: " + e.stack, "", `flows passed ${pass} / ${pass + fail}`].join("\n");
+  fs.writeFileSync(REPORT, out);
+  console.error(out);
+  process.exit(2);
 });
