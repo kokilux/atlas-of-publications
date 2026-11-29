@@ -52,6 +52,8 @@ npm test             # 上記 + Playwright chromium の E2E（サーバは自動
 2. 同じファイル内の `const PAPERS = [...]`（ATLAS 面。`title` が公開面と一致している必要あり）
 
 サムネイルは `assets/thumbnails/<short を小文字>.webp`（例: `ICWSM` → `icwsm.webp`、682×384）。
+
+トップのプロフィール写真は現在 `#simple-site` の `no-photo` クラスで非表示にしています。表示に戻すときはこのクラスを外してください（写真ファイルはそのまま残っています）。
 `links` は `{label, url}` の配列で、ドロワーにボタンとして表示されます。
 
 ## 公開

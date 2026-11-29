@@ -89,6 +89,11 @@ async function fillEven(page) {
       [...document.querySelectorAll('.simple-navlinks a[href^="#"]')].every((a) => document.getElementById(a.getAttribute("href").slice(1)))));
     const photo = await page.locator(".simple-profile-photo").evaluate((el) => ({ w: el.naturalWidth, src: el.currentSrc }));
     check("1.9 profile photo loads (webp)", photo.w > 0 && /profile-photo\.webp/.test(photo.src), photo.w);
+    const photoHidden = await page.locator(".simple-profile-photo").isHidden();
+    const heroCols = await page.locator(".simple-hero").evaluate((el) =>
+      getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length);
+    check("1.9b hidden photo never leaves an empty hero column",
+      photoHidden ? heroCols === 1 : heroCols === 2, `hidden=${photoHidden} cols=${heroCols}`);
     check("1.10 no horizontal overflow at 1440", await page.evaluate(() => document.scrollingElement.scrollWidth - window.innerWidth <= 1));
     check("1.11 unique ids", await page.evaluate(() => {
       const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
