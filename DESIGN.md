@@ -67,7 +67,7 @@ const GAME_SENTENCES = [{ jp, en, key:[[token, weight], ...] }, ...];
 
 - 画像はすべて WebP（OG カードのみ互換性優先で JPEG）。サムネイル 6 枚で約 280 KB（旧 PNG は 2.7 MB）、
   バナー 124 KB（旧 1.6 MB）、プロフィール写真 26 KB（旧 181 KB）。
-- プロフィール写真は `width`/`height` 付き、`fetchpriority="high"`。
+- プロフィール写真は `width`/`height` 付き、`fetchpriority="high"`。現在は `#simple-site.no-photo` で非表示（ファイルは保持、クラスを外せば戻る）。
 - ATLAS は遅延初期化。サムネイルは `loading="lazy"`。
 
 ## 7. 検証

@@ -72,7 +72,7 @@ function literal(name) {
 let PAPERS = [];
 try { PAPERS = literal("PAPERS"); } catch (e) { check("PAPERS parsing", false, e.message); }
 check("PAPERS is non-empty", PAPERS.length > 0 , `${PAPERS.length}`);
-const profileHtml = (html.match(/<div id="simple-site">([\s\S]*?)<div id="playful-site">/) || [])[1] || "";
+const profileHtml = (html.match(/<div id="simple-site"[^>]*>([\s\S]*?)<div id="playful-site">/) || [])[1] || "";
 const profileText = profileHtml
   .replace(/<[^>]+>/g, " ")
   .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")

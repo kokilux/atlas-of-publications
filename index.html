@@ -560,6 +560,10 @@ body.playful-mode #playful-site{display:block}
 .simple-hero h1{font-weight:500;font-size:clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-.065em;margin:0 0 24px;color:#14211e}
 .simple-lead{max-width:600px;font-size:18px;line-height:1.85;color:#50615b;margin:0}
 .simple-profile-photo{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px;box-shadow:0 16px 38px rgba(28,41,38,.12)}
+/* トップ写真を出さない: #simple-site の no-photo を外すと元の2カラム表示に戻る */
+#simple-site.no-photo .simple-hero{grid-template-columns:minmax(0,1fr)}
+#simple-site.no-photo .simple-profile-photo{display:none}
+#simple-site.no-photo .simple-lead{max-width:68ch}
 .simple-profile-meta{grid-column:1/-1;display:grid;grid-template-columns:1.15fr .9fr 1fr 2fr;margin:0;border-block:1px solid #cad5d0}
 .simple-profile-meta>div{padding:16px 18px;border-right:1px solid #d7dfdb}
 .simple-profile-meta>div:first-child{padding-left:0}.simple-profile-meta>div:last-child{padding-right:0;border-right:0}
@@ -578,7 +582,7 @@ body.playful-mode #playful-site{display:block}
 </style>
 </head>
 <body>
-<div id="simple-site">
+<div id="simple-site" class="no-photo">
   <div class="simple-shell">
     <nav class="simple-nav" aria-label="Main navigation">
       <div class="simple-navlinks"><a href="#simple-contact" data-secret-nav="contact">Contact</a><a href="#simple-research" data-secret-nav="research">Research</a><a href="#simple-education" data-secret-nav="education">Education</a></div>
