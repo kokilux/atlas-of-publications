@@ -551,7 +551,11 @@ body.no-motion *{animation:none!important;transition:none!important}
 body.playful-mode #simple-site{display:none}
 body.playful-mode #playful-site{display:block}
 .simple-shell{max-width:1120px;margin:0 auto;padding:0 32px}
-.simple-nav{display:flex;align-items:center;justify-content:flex-start;padding:28px 0;border-bottom:1px solid #dfe5e1}
+.simple-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:14px 0;border-bottom:1px solid #dfe5e1}
+.simple-language{display:flex;gap:4px;font:12px var(--mono)}
+.simple-language button{min-height:44px;padding:0 8px;color:#40514b;border-bottom:2px solid transparent}
+.simple-language button[aria-pressed="true"]{border-color:#244f42;font-weight:700;color:#244f42}
+.simple-language button:focus-visible{outline:2px solid #527d70;outline-offset:2px}
 .simple-navlinks{display:flex;gap:14px;font:12px var(--mono);letter-spacing:.06em}
 .simple-navlinks a{color:#61706b;text-decoration:none;padding:8px 6px;margin:-8px 0}.simple-navlinks a:hover{color:#1c2926}
 .simple-navlinks a:focus-visible,.simple-profile-meta a:focus-visible,.simple-paper a:focus-visible{outline:2px solid #527d70;outline-offset:4px;border-radius:2px}
@@ -584,58 +588,65 @@ body.playful-mode #playful-site{display:block}
 <body>
 <div id="simple-site" class="no-photo">
   <div class="simple-shell">
-    <nav class="simple-nav" aria-label="Main navigation">
-      <div class="simple-navlinks"><a href="#simple-contact" data-secret-nav="contact">Contact</a><a href="#simple-research" data-secret-nav="research">Research</a><a href="#simple-education" data-secret-nav="education">Education</a></div>
+    <nav class="simple-nav" aria-label="メインナビゲーション" data-en-label="Main navigation">
+      <div class="simple-navlinks"><a href="#simple-contact" data-secret-nav="contact" data-en="Contact">連絡先</a><a href="#simple-research" data-secret-nav="research" data-en="Research">研究業績</a><a href="#simple-education" data-secret-nav="education" data-en="Education">学歴</a></div>
+      <div class="simple-language" role="group" aria-label="表示言語" data-en-label="Display language">
+        <button type="button" lang="ja" data-language="ja" aria-pressed="true">日本語</button>
+        <button type="button" lang="en" data-language="en" aria-pressed="false">English</button>
+      </div>
     </nav>
     <section class="simple-hero" id="simple-top">
       <div>
-        <p class="simple-kicker">Doctoral Student · Computational Social Science</p>
-        <h1>太田 光紀</h1>
-        <p class="simple-lead">計算社会科学の視点から、YouTube上の偽情報のネットワークやコミュニティ変化について研究しています。</p>
+        <p class="simple-kicker" data-en="Doctoral Student · Computational Social Science">博士課程 · 計算社会科学</p>
+        <h1 data-en="Koki Ota">太田 光紀</h1>
+        <p class="simple-lead" data-en="I use computational social science to study how misinformation spreads through networks on YouTube and how communities change over time.">計算社会科学の視点から、YouTube上の偽情報のネットワークやコミュニティ変化について研究しています。</p>
       </div>
-      <img class="simple-profile-photo" src="assets/profile/profile-photo.webp" alt="太田光紀のプロフィール写真" width="1200" height="800" fetchpriority="high">
+      <img class="simple-profile-photo" src="assets/profile/profile-photo.webp" alt="太田光紀のプロフィール写真" data-en-alt="Portrait of Koki Ota" width="1200" height="800" fetchpriority="high">
       <dl class="simple-profile-meta" id="simple-contact">
-        <div><dt>Affiliation</dt><dd>東京大学大学院 工学系研究科<br><a href="https://www.torilab.net/" target="_blank" rel="noreferrer">鳥海研究室</a></dd></div>
-        <div><dt>Contact</dt><dd><a href="mailto:koki@torilab.net">koki@torilab.net</a></dd></div>
-        <div><dt>Location</dt><dd>〒113-8656<br>東京都文京区本郷7-3-1</dd></div>
-        <div><dt>Research keywords</dt><dd class="simple-keywords"><span>Computational Social Science</span><span>Online Misinformation</span><span>Conspiracy Theories</span><span>Social Media Analysis</span><span>Network Science</span><span>YouTube</span></dd></div>
+        <div><dt data-en="Affiliation">所属</dt><dd><span data-en="Graduate School of Engineering, The University of Tokyo">東京大学大学院 工学系研究科</span><br><a href="https://www.torilab.net/" target="_blank" rel="noreferrer" data-en="Toriumi Laboratory">鳥海研究室</a></dd></div>
+        <div><dt data-en="Contact">連絡先</dt><dd>
+          <a href="mailto:koki@torilab.net">koki@torilab.net</a><br>
+          <a href="https://scholar.google.co.jp/citations?user=AU8wVQwAAAAJ" target="_blank" rel="noreferrer" lang="en">Google Scholar</a><br>
+          <a href="https://www.researchgate.net/profile/Koki-Ota-6" target="_blank" rel="noreferrer" lang="en">ResearchGate</a>
+        </dd></div>
+        <div><dt data-en="Location">所在地</dt><dd data-en="7-3-1 Hongo, Bunkyo-ku, Tokyo 113-8656, Japan">〒113-8656 東京都文京区本郷7-3-1</dd></div>
+        <div><dt data-en="Research keywords">研究キーワード</dt><dd class="simple-keywords"><span data-en="Computational Social Science">計算社会科学</span><span data-en="Online Misinformation">オンライン偽情報</span><span data-en="Conspiracy Theories">陰謀論</span><span data-en="Social Media Analysis">ソーシャルメディア分析</span><span data-en="Network Science">ネットワーク科学</span><span>YouTube</span></dd></div>
       </dl>
     </section>
     <section class="simple-section" id="simple-research" aria-labelledby="simple-research-title">
-      <div class="simple-section-head"><h2 id="simple-research-title">Selected research</h2><span class="simple-section-label">2024 — 2026</span></div>
+      <div class="simple-section-head"><h2 id="simple-research-title" data-en="Selected research">研究業績</h2><span class="simple-section-label">2024 — 2026</span></div>
       <div class="simple-list-group">
-        <h3 class="simple-list-heading">国際学会</h3>
-        <ol class="simple-publications">
+        <h3 class="simple-list-heading" data-en="International conferences">国際学会</h3>
+        <ol class="simple-publications" lang="en">
           <li class="simple-paper">Dongwoo Lim, Koki Ota, Masaki Chujyo, Mikihito Tanaka, Fujio Toriumi, Kisuk Park, Yu Ohki, and Maho Ishibashi, “<a href="https://w-rdb.waseda.jp/html/100000853_ja.html" target="_blank" rel="noreferrer">Circulating Legitimacy during the Constitutional Crisis: Hybrid-Media Dynamics of Right-Wing Discourse in South Korea’s ‘Enlightenment Order’</a>,” 76th Annual International Communication Association Conference, Cape Town (06/2026). <span class="simple-coauthor">［共著］</span></li>
           <li class="simple-paper">Koki Ota, Masaki Chujyo, and Fujio Toriumi, “Exploring the Trajectory to Conspiracy Theories on YouTube in Japan,” IC2S2 2025, Poster (2025).</li>
           <li class="simple-paper">Koki Ota, Masaki Chujyo, and Fujio Toriumi, “<a href="https://doi.org/10.1609/icwsm.v19i1.35965" target="_blank" rel="noreferrer">Pathways to Conspiracy Theorizing on YouTube in Japan</a>,” <i>Proceedings of the International AAAI Conference on Web and Social Media</i>, 19(1), pp. 2635–2641 (2025).</li>
         </ol>
       </div>
       <div class="simple-list-group">
-        <h3 class="simple-list-heading">国際ワークショップ</h3>
-        <ol class="simple-publications">
+        <h3 class="simple-list-heading" data-en="International workshops">国際ワークショップ</h3>
+        <ol class="simple-publications" lang="en">
           <li class="simple-paper">Koki Ota and Fujio Toriumi, “<a href="https://ieeexplore.ieee.org/document/10825413/" target="_blank" rel="noreferrer">Comparative Evaluation of Network-Based and NLP-Based Methods for Detecting Conspiracy Theory Communities on YouTube</a>,” ABCSS2024 (9th International Workshop on Application of Big Data for Computational Social Science) @ IEEE BigData 2024, pp. 3042–3050 (2024).</li>
         </ol>
       </div>
       <div class="simple-list-group">
-        <h3 class="simple-list-heading">国内学会・研究会</h3>
+        <h3 class="simple-list-heading" data-en="Domestic conferences and meetings">国内学会・研究会</h3>
         <ol class="simple-publications">
-          <li class="simple-paper">太田光紀・中条雅貴・鳥海不二夫「<a href="https://www.torilab.net/people/tori/papers" target="_blank" rel="noreferrer">陰謀論動画における受発信ユーザーの行動分析</a>」第37回社会システム部会研究会 (2025).</li>
-          <li class="simple-paper">太田光紀・鳥海不二夫「<a href="https://doi.org/10.11517/pjsai.JSAI2024.0_2I4OS1b01" target="_blank" rel="noreferrer">YouTubeでの偽情報を発信するユーザの特徴分析</a>」2024年度人工知能学会全国大会 (2024).</li>
+          <li class="simple-paper"><span data-en="Koki Ota, Masaki Chujyo, and Fujio Toriumi, “">太田光紀・中条雅貴・鳥海不二夫「</span><a href="https://www.torilab.net/people/tori/papers" target="_blank" rel="noreferrer" data-en="Behavioral Analysis of Users Who Share and Consume Conspiracy Theory Videos">陰謀論動画における受発信ユーザーの行動分析</a><span data-en=",” 37th Social Systems Research Meeting (2025).">」第37回社会システム部会研究会 (2025).</span></li>
+          <li class="simple-paper"><span data-en="Koki Ota and Fujio Toriumi, “">太田光紀・鳥海不二夫「</span><a href="https://doi.org/10.11517/pjsai.JSAI2024.0_2I4OS1b01" target="_blank" rel="noreferrer" data-en="Analyzing the Characteristics of Users Who Post Misinformation on YouTube">YouTubeでの偽情報を発信するユーザの特徴分析</a><span data-en=",” 2024 Annual Conference of the Japanese Society for Artificial Intelligence (2024).">」2024年度人工知能学会全国大会 (2024).</span></li>
         </ol>
       </div>
     </section>
     <section class="simple-section" id="simple-education" aria-labelledby="simple-education-title">
-      <div class="simple-section-head"><h2 id="simple-education-title">Education</h2><span class="simple-section-label">Degrees</span></div>
+      <div class="simple-section-head"><h2 id="simple-education-title" data-en="Education">学歴</h2></div>
       <div class="simple-list-group">
-        <h3 class="simple-list-heading">学歴</h3>
         <ol class="simple-publications">
-          <li class="simple-paper">東京大学大学院 工学系研究科 システム創成学専攻 修士課程修了（2025年3月）— <a href="https://www.torilab.net/" target="_blank" rel="noreferrer">鳥海研究室</a>。</li>
-          <li class="simple-paper">東京大学 工学部 システム創成学科 卒業（2023年3月）。</li>
+          <li class="simple-paper"><span data-en="Master’s program completed, Department of Systems Innovation, Graduate School of Engineering, The University of Tokyo (March 2025) — ">東京大学大学院 工学系研究科 システム創成学専攻 修士課程修了（2025年3月）—&#32;</span><a href="https://www.torilab.net/" target="_blank" rel="noreferrer" data-en="Toriumi Laboratory">鳥海研究室</a><span data-en=".">。</span></li>
+          <li class="simple-paper" data-en="Graduated from the Department of Systems Innovation, Faculty of Engineering, The University of Tokyo (March 2023).">東京大学 工学部 システム創成学科 卒業（2023年3月）。</li>
         </ol>
       </div>
     </section>
-    <footer class="simple-footer"><span>© Koki Ota</span><span>Computational social science · YouTube research</span></footer>
+    <footer class="simple-footer"><span lang="en">© Koki Ota</span><span data-en="Computational social science · YouTube research">計算社会科学 · YouTube研究</span></footer>
   </div>
 </div>
 <div id="playful-site">
@@ -896,11 +907,45 @@ function trapTab(e,root){
   return false;
 }
 let atlasBooted=false;
+const languageButtons=$$("#simple-site [data-language]");
+const profileTranslations=$$("#simple-site [data-en], #simple-site [data-en-label], #simple-site [data-en-alt]").map(element=>{
+  const attribute=element.hasAttribute("data-en-label")?"aria-label":element.hasAttribute("data-en-alt")?"alt":null;
+  return {
+    element,attribute,
+    ja:attribute?element.getAttribute(attribute):element.textContent,
+    en:element.dataset.en??element.dataset.enLabel??element.dataset.enAlt
+  };
+});
+let profileLanguage=LS.get("profile-language","ja")==="en"?"en":"ja";
+function syncPageLanguage(){
+  const playful=document.body.classList.contains("playful-mode");
+  document.documentElement.lang=playful?"ja":profileLanguage;
+  document.title=playful?"ATLAS OF RESEARCH OUTPUTS — Koki Ota":
+    profileLanguage==="en"?"Koki Ota — Researcher":"太田 光紀 — 研究者プロフィール";
+}
+function setProfileLanguage(language){
+  profileLanguage=language;
+  for(const {element,attribute,ja,en} of profileTranslations){
+    const value=language==="en"?en:ja;
+    if(attribute)element.setAttribute(attribute,value);
+    else element.textContent=value;
+  }
+  for(const button of languageButtons){
+    button.setAttribute("aria-pressed",String(button.dataset.language===language));
+  }
+  syncPageLanguage();
+}
+for(const button of languageButtons){
+  button.addEventListener("click",()=>{
+    setProfileLanguage(button.dataset.language);
+    LS.set("profile-language",profileLanguage);
+  });
+}
 let secretBuffer="";
 function toggleAtlasView(){
   const playful=document.body.classList.toggle("playful-mode");
-  document.title=playful?"ATLAS OF RESEARCH OUTPUTS — Koki Ota":"Koki Ota — Researcher";
-  if(playful){bootAtlas();window.scrollTo({top:0,behavior:"smooth"});toast("ATLAS view — hidden mode","左上の Contact / Research / Education か、この 5 文字で戻れます");}
+  syncPageLanguage();
+  if(playful){bootAtlas();window.scrollTo({top:0,behavior:"smooth"});toast("ATLAS view — hidden mode","「atlas」と入力すると戻れます");}
   else{stopPlay();window.scrollTo({top:0,behavior:"smooth"});toast("Profile view");}
 }
 document.addEventListener("keydown",e=>{
@@ -1681,7 +1726,7 @@ document.addEventListener("keydown",e=>{
 /* ---------- 15. INIT ---------------------------------------------- */
 function init(){
   ST.quiet=true;
-  document.title="Koki Ota — Researcher";
+  setProfileLanguage(profileLanguage);
   const th=LS.get(KEY.theme,null);if(th)document.documentElement.setAttribute("data-theme",th);
   ST.motion=LS.get(KEY.motion,null);
   document.body.classList.toggle("no-motion",REDUCED());
