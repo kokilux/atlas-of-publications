@@ -78,7 +78,7 @@ async function fillEven(page) {
 
     check("1.1 profile is the default surface", await page.locator("#simple-site").isVisible());
     check("1.2 hidden atlas is not displayed", await page.locator("#playful-site").isHidden());
-    check("1.3 document title is the profile title", (await page.title()) === "Koki Ota — Researcher", await page.title());
+    check("1.3 document title is the Japanese profile title", (await page.title()) === "太田 光紀 — 研究者プロフィール", await page.title());
     check("1.4 h1 is the researcher name", (await page.locator(".simple-hero h1").innerText()).includes("太田 光紀"));
     const h1Size = await page.locator(".simple-hero h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     check("1.5 hero name renders at the designed size (>=40px)", h1Size >= 40, h1Size + "px");
